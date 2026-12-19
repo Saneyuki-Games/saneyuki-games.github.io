@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://saneyuki-games.github.io/sitemap.xml
