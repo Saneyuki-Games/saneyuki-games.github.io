@@ -111,7 +111,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}dt{color:va
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}header[hidden],.info[hidden]{display:none!important}body>.wrap{max-width:none;padding:0;margin:0}
 .box{height:100vh!important;height:100dvh!important;border:0;border-radius:0;box-shadow:none}
 </style></head><body>
-<header class="wrap" hidden><h1>星屑ストライカー<span class="ver verT">ver.26.2</span></h1><p>迫る敵を撃ち落とし、レベルアップのたびに3つの強化から1つを選ぶ</p></header>
+<header class="wrap" hidden><h1>星屑ストライカー<span class="ver verT">ver.26.3</span></h1><p>迫る敵を撃ち落とし、レベルアップのたびに3つの強化から1つを選ぶ</p></header>
 <div class="wrap">
 <div class="box" id="box">
   <canvas id="cv"></canvas>
@@ -123,7 +123,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}header[hidden],.i
   <button class="pz snd" id="snd" aria-label="音を消す" aria-pressed="false"></button>
   <button class="pz" id="pz" aria-label="一時停止">II</button><button class="pz dsh" id="dsh" aria-label="ダッシュ">ダッシュ</button>
   <div class="ov on" id="ovStart"><canvas id="hmBg" aria-hidden="true"></canvas>
-    <div class="hm-top"><h2>星屑ストライカー</h2><p><span class="ver verT" style="margin:0">ver.26.2</span><span class="money">所持 <b id="coinH">0</b> ゴールド</span><button class="zr" id="lang" style="border-color:#5ee4ff99;color:#bdf3ff">English</button></p>
+    <div class="hm-top"><h2>星屑ストライカー</h2><p><span class="ver verT" style="margin:0">ver.26.3</span><span class="money">所持 <b id="coinH">0</b> ゴールド</span><button class="zr" id="lang" style="border-color:#5ee4ff99;color:#bdf3ff">English</button></p>
       <p id="bestS"></p><p id="svMsg" style="color:var(--cy)"></p><p id="lockMsg" style="color:var(--go)"></p>
       <div class="stg" id="stg"></div>
       <div><button class="btn" id="go">出撃する</button><button class="btn btn2" id="cont" hidden>つづきから</button></div></div>
@@ -981,7 +981,8 @@ addEventListener('keydown',e=>{
  else if(e.code==='KeyM')toggleMute();
 });
 addEventListener('keyup',e=>{K[e.code]=false});
-addEventListener('blur',()=>{for(const k in K)K[k]=false;pause(true)});
+addEventListener('blur',()=>{for(const k in K)K[k]=false;joy.on=false;joy.x=joy.y=0;if(!matchMedia('(pointer:coarse)').matches)pause(true)});
+for(const ev of['touchstart','touchmove'])cv.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 cv.addEventListener('pointerdown',e=>{if(state!=='play')return;const r=box.getBoundingClientRect();{const now=performance.now(),tx=e.clientX-r.left,ty=e.clientY-r.top;if(now-(joy.lt||0)<300&&Math.hypot(tx-(joy.lx0||0),ty-(joy.ly0||0))<70){dash();joy.lt=0}else joy.lt=now;joy.lx0=tx;joy.ly0=ty}joy.on=true;joy.ox=e.clientX-r.left;joy.oy=e.clientY-r.top;joy.x=joy.y=0;joy.d=null;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!joy.on)return;const r=box.getBoundingClientRect();let x=(e.clientX-r.left-joy.ox)/48,y=(e.clientY-r.top-joy.oy)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;
