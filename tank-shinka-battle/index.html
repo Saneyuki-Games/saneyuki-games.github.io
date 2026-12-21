@@ -100,6 +100,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 if(!window.THREE)document.getElementById('stage').insertAdjacentHTML('beforeend','<p style="position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#333">3Dの読みこみに失敗しました。再読みこみしてください。</p>');
@@ -473,7 +474,48 @@ function makePeerRooms(){
     function migrate(){if(left)return;gen++;const old=peer;peer=null;try{old&&old.destroy()}catch(e){}conn=null;hub=false;clients.clear();map=new Map([[lab,{p:mine,u:Date.now()}]]);rebuild();lastRx=Date.now();
       setTimeout(()=>{if(!peer)asHub()},Math.min(8000,300+Math.random()*1200+tries*700))}
     asHub()})}}
-(()=>{RNS=window.Peer?makePeerRooms():null;RNS_ready=true;setTimeout(()=>{if(state==='title')renderTitle()},0)})();
+/* サーバー中継版のオンライン：MQTT の公開サーバーを通して、みんなの情報を配る。
+  ・スマホのモバイル回線や学校・会社のWi-Fiなど、直接つながれない回線どうしでも遊べる
+  ・合言葉から作った名前のチャンネルに、自分の情報を1秒に約15回送り、ほかの人の情報を受け取る
+  ・ゲーム側からは、ほかの版と同じ join / presence / peers / onPeers / leave で使える */
+const MQ_URLS=window.MQ_URLS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+function makeMqttRooms(){
+  const lab='u'+Math.random().toString(36).slice(2,10);
+  const tryUrl=(url,topic)=>new Promise((res,rej)=>{let c;try{c=mqtt.connect(url,{clientId:'sg_'+lab+'_'+Math.random().toString(36).slice(2,6),connectTimeout:15000,reconnectPeriod:2000,keepalive:20,clean:true,
+      will:{topic,payload:JSON.stringify({lab,bye:1}),qos:0,retain:false}})}catch(e){rej(e);return}
+    c.on('error',()=>{});   // つなぎ直し中のエラーでページが止まらないように
+    const to=setTimeout(()=>{try{c.end(true)}catch(e){}rej(new Error('timeout'))},16000);
+    c.once('connect',()=>{clearTimeout(to);c.subscribe(topic,{qos:0},err=>{if(err){try{c.end(true)}catch(e){}rej(err)}else res(c)})});
+    c.once('error',e=>{clearTimeout(to);try{c.end(true)}catch(_){}rej(e)})});
+  return{join:async name=>{
+    const topic='saneyuki-games/tankevo/'+name;
+    let cli=null,err=null;for(const u of MQ_URLS){try{cli=await tryUrl(u,topic);break}catch(e){err=e}}
+    if(!cli)throw err||new Error('mqtt');
+    let mine={},map=new Map([[lab,{p:mine,u:Date.now()}]]),ls=[],snap=Object.freeze([]),left=false,lastSend=0,sendT=null;
+    const rebuild=()=>{snap=Object.freeze([...map.entries()].map(([k,v])=>Object.freeze({peer:k,by:null,isMe:k===lab,sameTab:k===lab,kind:'viewer',guest:false,presence:v.p,updatedAt:v.u})));
+      const ch={peers:snap,joined:[],left:[],updated:[]};for(const f of ls)try{f(ch)}catch(e){}};
+    const sendNow=()=>{sendT=null;lastSend=Date.now();if(!left&&cli.connected)try{cli.publish(topic,JSON.stringify({lab,p:mine}),{qos:0})}catch(e){}};
+    const queue=()=>{if(!sendT)sendT=setTimeout(sendNow,Math.max(0,60-(Date.now()-lastSend)))};
+    cli.on('message',(t,buf)=>{if(left||t!==topic)return;let m;try{m=JSON.parse(buf.toString())}catch(e){return}
+      if(!m||typeof m.lab!=='string'||m.lab.length>20||m.lab===lab)return;
+      if(m.bye){if(map.delete(m.lab))rebuild();return}
+      if(typeof m.p!=='object'||!m.p)return;const isNew=!map.has(m.lab);map.set(m.lab,{p:m.p,u:Date.now()});rebuild();if(isNew)queue()});
+    // 1秒に1回は必ず送る。5秒何も来ない人は外す
+    const tick=setInterval(()=>{if(left)return;const now=Date.now();if(now-lastSend>1000)queue();let ch=false;
+      for(const[k,v]of map)if(k!==lab&&now-v.u>5000){map.delete(k);ch=true}if(ch)rebuild()},500);
+    rebuild();queue();
+    return{name,
+      presence:async patch=>{for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}mine=Object.assign({},mine);map.set(lab,{p:mine,u:Date.now()});rebuild();queue()},
+      peers:()=>snap,
+      onPeers:f=>{ls.push(f);setTimeout(()=>{try{f({peers:snap,joined:snap,left:[],updated:[]})}catch(e){}},0);return()=>{ls=ls.filter(x=>x!==f)}},
+      connected:()=>!!cli.connected,onConnection:()=>()=>{},emit:async()=>{},on:()=>()=>{},
+      leave:async()=>{if(left)return;try{cli.publish(topic,JSON.stringify({lab,bye:1}),{qos:0})}catch(e){}left=true;clearInterval(tick);clearTimeout(sendT);setTimeout(()=>{try{cli.end(true)}catch(e){}},150);map.clear();rebuild()}};
+  }};
+}
+// サーバー中継でつながらない時だけ、前の直接つなぐ方式を使う
+function makeAutoRooms(){const mq=window.mqtt?makeMqttRooms():null,pj=window.Peer?makePeerRooms():null;
+  return{join:async name=>{if(mq){try{return await mq.join(name)}catch(e){if(!pj)throw e}}return pj.join(name)}}}
+(()=>{RNS=(window.mqtt||window.Peer)?makeAutoRooms():null;RNS_ready=true;setTimeout(()=>{if(state==='title')renderTitle()},0)})();
 
 const hashStr=s=>{let a=2166136261,b=5381;for(const ch of s){const c=ch.codePointAt(0);a=Math.imul(a^c,16777619)>>>0;b=(Math.imul(b,33)+c)>>>0}return a.toString(16).padStart(8,'0')+b.toString(16).padStart(8,'0')};
 // ブロックはみんなの画面で同じ動きになるように、合言葉とは別の「たね」と時刻から位置を決める
@@ -620,13 +662,56 @@ const OUT=new THREE.MeshBasicMaterial({color:'#3b3b3b',side:THREE.BackSide}),WHI
 const SHH={sq:26,tri:26,pent:34,alpha:80},SG={};for(const k in SH)SG[k]=new THREE.CylinderGeometry(SH[k].r,SH[k].r,SHH[k],SH[k].s);
 function shapeMesh(s){const g=new THREE.Group(),m=new THREE.Mesh(SG[s.type],lam(SH[s.type].c));m.castShadow=true;g.add(m);const o=new THREE.Mesh(SG[s.type],OUT);o.scale.set(1.13,1.08,1.13);g.add(o);g.userData.m=m;return g}
 const DOME=new THREE.SphereGeometry(1,28,14,0,TAU,0,Math.PI/2),BG=new THREE.SphereGeometry(1,12,10),HOLE=new THREE.MeshBasicMaterial({color:'#22343b'});
-function tankMesh(t){const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:t.col}),bm=new THREE.MeshLambertMaterial({color:'#99d9ea'}),mats=[];
-  const body=new THREE.Mesh(DOME,mat);body.scale.set(1,.85,1);body.castShadow=true;g.add(body);const bo=new THREE.Mesh(DOME,OUT);bo.scale.set(1.07,.9,1.07);bo.position.y=-.02;g.add(bo);
+// ---------- 体の形（進化の種類ごとに変わる） ----------
+const MYC='#f14e54',ENC='#2f8fe0';   // 自分は赤、ほかは全員青
+const BGEO={};const bgeo=(k,f)=>BGEO[k]||(BGEO[k]=f());
+const DARK=new THREE.MeshLambertMaterial({color:'#5b6169'});
+function bodyType(cls){const c=CL[cls],bs=c.b,cnt={};for(const b of bs)if(b.k)cnt[b.k]=(cnt[b.k]||0)+1;
+  const el=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  if(el==='missile')return'missile';if(el==='beam')return'beam';if(el==='ice')return'ice';if(el==='fire')return'fire';
+  if(bs.length>=6)return'gear';
+  if(bs.some(b=>b.size>=1.5||b.w>=1.4))return'heavy';
+  if((c.fov||1)>=1.15)return'sniper';
+  if(bs.some(b=>b.flare)||(c.rel||1)<=.6)return'rapid';
+  if((c.spd||1)>1.05||bs.some(b=>b.rec>=3&&Math.abs(b.a)>2))return'speed';
+  if(bs.length>=2)return'hex';
+  return'dome'}
+// 部品：[形, 材料(m=自分の色 d=黒っぽい g=光る), 位置, 大きさ, 回転, 輪郭をつけるか]
+function bodyParts(type,gc){const P=[];const add=(g,m,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,o=1)=>P.push({g,m,x,y,z,sx,sy,sz,rx,ry,rz,o});
+  const cap=(s,y)=>add(DOME,'m',0,y,0,s,s*.7,s);
+  switch(type){
+  case'hex':add(bgeo('hex',()=>new THREE.CylinderGeometry(.9,1.02,.72,6)),'m',0,.36,0,1,1,1,0,Math.PI/6);cap(.62,.7);break;
+  case'sniper':add(bgeo('dia',()=>new THREE.CylinderGeometry(.82,1,.62,4)),'m',.1,.31,0,1.4,1,.85);cap(.55,.6);break;
+  case'heavy':add(bgeo('box',()=>new THREE.BoxGeometry(1.6,.7,1.55)),'m',0,.35,0,1,1,1);
+    for(const z of[-.95,.95])add(bgeo('tread',()=>new THREE.BoxGeometry(1.95,.48,.36)),'d',0,.24,z,1,1,1);
+    add(bgeo('tur',()=>new THREE.CylinderGeometry(.68,.78,.38,14)),'m',0,.86,0,1,1,1);break;
+  case'gear':add(bgeo('oct',()=>new THREE.CylinderGeometry(.92,1.02,.7,8)),'m',0,.35,0,1,1,1,0,Math.PI/8);
+    add(bgeo('gring',()=>new THREE.CylinderGeometry(1.04,1.04,.16,8)),'d',0,.42,0,1,1,1,0,Math.PI/8,0,0);cap(.66,.68);break;
+  case'rapid':add(DOME,'m',0,0,0,1,.85,1);add(bgeo('torus',()=>new THREE.TorusGeometry(1,.13,8,28)),'d',0,.2,0,1,1,1,Math.PI/2,0,0,0);
+    add(bgeo('torus',()=>new THREE.TorusGeometry(1,.13,8,28)),'d',0,.55,0,.72,.72,.72,Math.PI/2,0,0,0);break;
+  case'speed':add(bgeo('tri',()=>new THREE.CylinderGeometry(1.2,1.25,.62,3)),'m',.1,.31,0,1,1,1,0,Math.PI/2);cap(.55,.6);
+    for(const z of[-.55,.55])add(bgeo('fin',()=>new THREE.BoxGeometry(.7,.12,.12)),'d',-.75,.78,z,1,1,1);break;
+  case'fire':add(DOME,'m',0,0,0,1,.85,1);
+    for(let i=0;i<6;i++){const a=i/6*TAU+.5;add(bgeo('cone',()=>new THREE.ConeGeometry(.24,.85,6)),'g',Math.cos(a)*.62,.62,Math.sin(a)*.62,1,1,1,Math.sin(a)*.6,0,-Math.cos(a)*.6)}break;
+  case'beam':add(bgeo('oct',()=>new THREE.CylinderGeometry(.92,1.02,.7,8)),'m',0,.38,0,.95,1.08,.95,0,Math.PI/8);
+    add(bgeo('band',()=>new THREE.CylinderGeometry(1.01,1.01,.13,8)),'g',0,.5,0,.96,1,.96,0,Math.PI/8,0,0);cap(.6,.75);break;
+  case'ice':add(bgeo('ico',()=>new THREE.IcosahedronGeometry(1.02,0)),'m',0,.08,0,1,.78,1);
+    for(const[x,z,s]of[[.1,-.3,.5],[-.35,.25,.42],[.3,.35,.36]])add(bgeo('octa',()=>new THREE.OctahedronGeometry(1,0)),'g',x,.85,z,s*.6,s*1.4,s*.6);break;
+  case'missile':add(bgeo('mbox',()=>new THREE.BoxGeometry(1.5,.68,1.35)),'m',0,.34,0,1,1,1);
+    for(const z of[-.85,.85]){add(bgeo('pod',()=>new THREE.CylinderGeometry(.27,.27,1.45,12)),'d',-.05,.55,z,1,1,1,0,0,Math.PI/2);
+      add(bgeo('tip',()=>new THREE.ConeGeometry(.27,.4,12)),'g',.88,.55,z,1,1,1,0,0,-Math.PI/2,0)}
+    cap(.5,.68);break;
+  default:add(DOME,'m',0,0,0,1,.85,1)}
+  return P}
+function tankMesh(t){const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:t===me?MYC:ENC}),bm=new THREE.MeshLambertMaterial({color:'#99d9ea'}),mats=[];
+  const gm=KC[(CL[t.cls].b.find(b=>b.k)||{}).k]||'#ffe36b',gmat=bas(gm);
+  for(const p of bodyParts(bodyType(t.cls))){const ma=p.m==='m'?mat:p.m==='d'?DARK:gmat;const m=new THREE.Mesh(p.g,ma);m.position.set(p.x,p.y,p.z);m.scale.set(p.sx,p.sy,p.sz);m.rotation.set(p.rx,p.ry,p.rz);m.castShadow=true;g.add(m);
+    if(p.o){const o=new THREE.Mesh(p.g,OUT);o.position.copy(m.position);o.rotation.copy(m.rotation);o.scale.set(p.sx*1.07,p.sy*1.06,p.sz*1.07);if(p.g===DOME)o.position.y-=.02;g.add(o)}}
   for(const b of CL[t.cls].b){const L=b.len,rw=b.w/2,rt=b.flare?rw*1.45:rw,ge=new THREE.CylinderGeometry(rt,b.flare?rw*.85:rw,L,18),pv=new THREE.Group();pv.rotation.y=-b.a;pv.position.y=.42;
     const km=b.k?new THREE.MeshLambertMaterial({color:KC[b.k]}):bm;if(b.k)mats.push(km);const bar=new THREE.Mesh(ge,km);bar.rotation.z=-Math.PI/2;bar.position.set(L/2,0,b.y);bar.castShadow=true;pv.add(bar);
     const ol=new THREE.Mesh(ge,OUT);ol.rotation.z=-Math.PI/2;ol.position.set(L/2,0,b.y);ol.scale.set(1.16,1.01,1.16);pv.add(ol);
     const h=new THREE.Mesh(new THREE.CircleGeometry(rt*.7,18),HOLE);h.rotation.y=Math.PI/2;h.position.set(L+.01,0,b.y);pv.add(h);g.add(pv)}
-  mats.push(mat,bm);g.userData={mats,cls:t.cls};return g}
+  mats.push(mat,bm);g.userData={mats,cls:t.cls,mine:t===me};return g}
 const V=new THREE.Vector3(),proj=(x,y,z)=>{V.set(x,y,z).project(cam);return V.z<1?[(V.x+1)/2*vw,(1-V.y)/2*vh]:null};
 const RC=new THREE.Raycaster(),PLN=new THREE.Plane(new THREE.Vector3(0,1,0),-10),HIT=new THREE.Vector3(),NDC=new THREE.Vector2();
 function aimWorld(){if(!vw)return null;NDC.set(mouse.x/vw*2-1,-(mouse.y/vh)*2+1);RC.setFromCamera(NDC,cam);return RC.ray.intersectPlane(PLN,HIT)}
@@ -639,7 +724,7 @@ function draw(dt){
   cam.position.set(camX,760*k,camY+500*k);cam.lookAt(camX,0,camY+30*k);
   sun.position.set(camX+400,1200,camY+300);sun.target.position.set(camX,0,camY);
   for(const s of shapes){if(!s.mesh){s.mesh=shapeMesh(s);DYN.add(s.mesh)}s.mesh.position.set(s.x,SHH[s.type]/2+3+Math.sin(now*2+s.id)*2.5,s.y);s.mesh.rotation.y=-s.a;s.mesh.userData.m.material=s.hitT>0?WHITE:lam(SH[s.type].c)}
-  for(const t of tanks){if(t.dead)continue;if(!t.mesh||t.mesh.userData.cls!==t.cls){if(t.mesh)DYN.remove(t.mesh);t.mesh=tankMesh(t);DYN.add(t.mesh)}
+  for(const t of tanks){if(t.dead)continue;if(!t.mesh||t.mesh.userData.cls!==t.cls||t.mesh.userData.mine!==(t===me)){if(t.mesh)DYN.remove(t.mesh);t.mesh=tankMesh(t);DYN.add(t.mesh)}
     t.mesh.position.set(t.x,0,t.y);t.mesh.scale.setScalar(t.r);t.mesh.rotation.y=-t.a;const fl=t.hitT>0&&t.hitT<.12;for(const m of t.mesh.userData.mats)m.emissive.setHex(fl?0x777777:0)}
   for(const b of bullets){if(!b.mesh){b.mesh=new THREE.Mesh(BG,b.fire||b.ice?bas(b.col):lam(b.col));b.mesh.castShadow=!b.fire;DYN.add(b.mesh)}b.mesh.position.set(b.x,Math.max(b.r,10),b.y);b.mesh.scale.setScalar(b.r)}
   // レーザーの光
@@ -680,7 +765,7 @@ function draw(dt){
     ctx.fillStyle='#b4b6d8';ctx.beginPath();ctx.arc(mx+ms/2,my+ms/2,CZ*sc,0,TAU);ctx.fill();
     for(const sh of shapes)if(sh.type==='alpha'){ctx.fillStyle='#768dfc';ctx.beginPath();ctx.arc(mx+sh.x*sc,my+sh.y*sc,5,0,TAU);ctx.fill()}
     const vwW=Math.abs(proj(camX+1,0,camY)[0]-proj(camX,0,camY)[0])||1;ctx.strokeStyle='#0005';ctx.lineWidth=1.5;ctx.strokeRect(mx+(camX-vw/2/vwW)*sc,my+(camY-vh/2/vwW)*sc,vw/vwW*sc,vh/vwW*sc);
-    for(const t of tanks){if(t.dead||t===me)continue;const r=Math.max(3,Math.min(7,2.5+t.lv/9));ctx.fillStyle=t.col;ctx.strokeStyle='#222';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(mx+t.x*sc,my+t.y*sc,r,0,TAU);ctx.fill();ctx.stroke()}
+    for(const t of tanks){if(t.dead||t===me)continue;const r=Math.max(3,Math.min(7,2.5+t.lv/9));ctx.fillStyle=t===me?MYC:ENC;ctx.strokeStyle='#222';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(mx+t.x*sc,my+t.y*sc,r,0,TAU);ctx.fill();ctx.stroke()}
     if(!me.dead){ctx.save();ctx.translate(mx+me.x*sc,my+me.y*sc);ctx.rotate(me.a);ctx.fillStyle='#f14e54';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-6,-6);ctx.lineTo(-3,0);ctx.lineTo(-6,6);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}
     ctx.textAlign='left';ctx.font='800 11px "M PLUS Rounded 1c",sans-serif';ctx.fillStyle='#333';ctx.fillText('マップ（●＝敵）',mx+4,nar?my+ms+14:my-7)}
   if(isTouch&&!touchMove){const ox=Math.min(110,vw*.22),oy=vh-(vw<600?250:170);ctx.strokeStyle='#0003';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ox,oy,50,0,TAU);ctx.stroke();ctx.fillStyle='#0002';ctx.beginPath();ctx.arc(ox,oy,22,0,TAU);ctx.fill();ctx.textAlign='center';ctx.font='800 12px "M PLUS Rounded 1c",sans-serif';ctx.fillStyle='#0008';ctx.fillText('なぞって移動',ox,oy+70)}
