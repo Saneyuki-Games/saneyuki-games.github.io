@@ -248,14 +248,58 @@ const TREE={basic:['twin','sniper','machine','flank','fire','beam','ice','missil
   galaxy:['nova','blackhole'],tempest:['hurricane','blackhole'],godsniper:['meteor','zeus'],storm:['thunder','nova'],colossus:['giant','zeus'],jet:['ufo','meteor'],omega:['blackhole','hurricane'],
   nova:['supernova','kaiser'],blackhole:['kaiser','supernova'],hurricane:['supernova','kaiser'],meteor:['heaven','kaiser'],zeus:['heaven','kaiser'],thunder:['supernova','heaven'],giant:['kaiser','heaven'],ufo:['heaven','supernova'],
   supernova:['galactica','armageddon'],kaiser:['armageddon','galactica'],heaven:['galactica','armageddon'],galactica:['god'],armageddon:['god'],god:['infinity']};
+/* 進化の道：8つの系統は、それぞれ自分の道だけを進む（ほかの系統とまざらない）
+   Lv10〜90で9回進化 → Lv100でその系統の最終形態「極」を3つからえらぶ → Lv110から★パワーアップ */
+{const cp=b=>Object.assign({},b);
+ const rear=c=>c.b.map(b=>Object.assign(cp(b),{a:b.a+Math.PI,len:b.len*.85,d:(b.d+.5)%1}));
+ const side=c=>[Math.PI/2,-Math.PI/2].map(a=>Object.assign(cp(c.b[0]),{a,y:0,len:c.b[0].len*.9,d:.25}));
+ const ring=(c,n)=>[...Array(n)].map((_,i)=>Object.assign(cp(c.b[0]),{a:Math.PI/n+i*TAU/n,y:0,w:c.b[0].w*.7,len:c.b[0].len*.8,size:(c.b[0].size||1)*.8,d:i%2*.5}));
+ const up=(k,base,n,add,m=1.15)=>{const c=CL[base];CL[k]=Object.assign({},c,{n,b:c.b.map(cp).concat(add(c)),dm:(c.dm||1)*m})};
+ up('gatlingking','laser','ガトリングキング',side);up('megaton','giant','メガトン',rear,1.25);
+ up('skyking','ufo','スカイキング',side);up('starfighter','jet','スターファイター',side,1.25);up('mothership','ufo','マザーシップ',c=>ring(c,6));up('cosmo','ufo','コスモ',c=>rear(c).concat(side(c)),1.25);
+ up('prominence','sunflare','プロミネンス',rear);up('ifrit','hellfire','イフリート',c=>side(c).concat(rear(c)),1.2);up('solblaze','sunflare','ソルブレイズ',c=>ring(c,6),1.25);
+ up('hyperbeam','ioncannon','ハイパーレーザー',side);up('galaxybeam','starbeam','ギャラクシービーム',rear,1.2);up('aurora','starbeam','オーロラ',c=>ring(c,6),1.25);
+ up('freezeking','iceage','フリーズキング',side);up('polarstar','iceage','ポーラースター',rear,1.2);up('absolutezero','diamonddust','アブソリュートゼロ',c=>rear(c).concat(side(c)),1.3);
+ up('strikefleet','armada','ストライクフリート',side);up('gigamissile','nuclear','ギガミサイル',rear,1.4);up('ragnarok','armada','ラグナロク',c=>ring(c,6),1.25);
+ const R=(o)=>Object.assign(TREE,o);
+ for(const k in TREE)delete TREE[k];
+ R({basic:['twin','sniper','machine','flank','fire','beam','ice','missile'],
+  // ツイン系
+  twin:['triple','quad'],triple:['penta','ultra'],quad:['octo','ultra'],penta:['hepta','spread'],octo:['hexadeca','cyclone'],ultra:['mega','ultratwin'],
+  hepta:['galaxy','tempest'],spread:['galaxy','tempest'],hexadeca:['tempest','galaxy'],cyclone:['tempest','galaxy'],mega:['tempest','galaxy'],ultratwin:['galaxy','tempest'],
+  galaxy:['nova','blackhole'],tempest:['hurricane','blackhole'],nova:['supernova'],blackhole:['supernova'],hurricane:['supernova'],supernova:['galactica'],galactica:['infinity'],
+  // スナイパー系
+  sniper:['assassin','hunter'],assassin:['ranger','phantom'],hunter:['predator','phantom'],ranger:['railgun'],predator:['railgun'],phantom:['railgun'],railgun:['godsniper'],
+  godsniper:['meteor','zeus'],meteor:['heaven'],zeus:['heaven'],heaven:['armageddon'],armageddon:['god'],
+  // マシンガン系
+  machine:['destroyer','gunner'],destroyer:['annihilator','streamliner'],gunner:['streamliner','annihilator'],annihilator:['titan','twinanni'],streamliner:['hydra','laser'],
+  titan:['colossus','storm'],twinanni:['colossus','storm'],hydra:['storm','colossus'],laser:['storm','colossus'],colossus:['giant','thunder'],storm:['thunder','giant'],
+  giant:['kaiser'],thunder:['kaiser'],kaiser:['gatlingking'],gatlingking:['megaton'],
+  // フランク系
+  flank:['tri','booster'],tri:['rocket','fighter'],booster:['fighter','rocket'],rocket:['jet'],fighter:['jet'],jet:['ufo'],ufo:['skyking'],skyking:['starfighter'],starfighter:['mothership'],mothership:['cosmo'],
+  // ファイヤー系
+  fire:['blaze','inferno'],blaze:['phoenix','volcano'],inferno:['volcano','phoenix'],phoenix:['dragonfire'],volcano:['dragonfire'],dragonfire:['hellfire'],hellfire:['sunflare'],sunflare:['prominence'],prominence:['ifrit'],ifrit:['solblaze'],
+  // レーザー系
+  beam:['twinbeam','widebeam'],twinbeam:['crossbeam','prism'],widebeam:['prism','crossbeam'],crossbeam:['megabeam'],prism:['megabeam'],megabeam:['ioncannon'],ioncannon:['starbeam'],starbeam:['hyperbeam'],hyperbeam:['galaxybeam'],galaxybeam:['aurora'],
+  // アイス系
+  ice:['frost','blizzard'],frost:['glacier','snowstorm'],blizzard:['snowstorm','glacier'],glacier:['icequeen'],snowstorm:['icequeen'],icequeen:['diamonddust'],diamonddust:['iceage'],iceage:['freezeking'],freezeking:['polarstar'],polarstar:['absolutezero'],
+  // ミサイル系
+  missile:['twinmissile','rocketpod'],twinmissile:['cruise','swarm'],rocketpod:['swarm','cruise'],cruise:['multimissile'],swarm:['multimissile'],multimissile:['nuclear'],nuclear:['armada'],armada:['strikefleet'],strikefleet:['gigamissile'],gigamissile:['ragnarok']});
+ // 系統ごとの最終形態（Lv100で3つからえらぶ）＝ Lv70・80・90 の形の「極」
+ const FIN={infinity:['supernova','galactica','infinity'],god:['heaven','armageddon','god'],megaton:['kaiser','gatlingking','megaton'],cosmo:['starfighter','mothership','cosmo'],
+  solblaze:['prominence','ifrit','solblaze'],aurora:['hyperbeam','galaxybeam','aurora'],absolutezero:['freezeking','polarstar','absolutezero'],ragnarok:['strikefleet','gigamissile','ragnarok']};
+ for(const last in FIN){TREE[last]=FIN[last].map(k=>{const c=CL[k],x=k+'_x';
+   CL[x]=Object.assign({},c,{n:c.n+'・極',mx:1,dm:(c.dm||1)*1.8,rel:(c.rel||1)*.8,bs:(c.bs||1)*1.1,
+     b:c.b.map(b=>Object.assign({},b,{w:b.w*1.12,len:b.len*1.08,size:(b.size||1)*1.15}))});return x})}}
 const TIER={basic:0};{let q=['basic'];while(q.length){const c=q.shift();for(const n of TREE[c]||[])if(TIER[n]==null){TIER[n]=TIER[c]+1;q.push(n)}}}
 const TLV=[10,20,30,40,50,60,70,80,90,100];
 const CLK=Object.keys(CL);
 /* 進化：レベルが10上がるごとに1回進化できる（Lv10, 20, 30 …）
    最後の形まで行ったら「超進化」：上級の形からえらびなおせて、えらぶたびに ★ がふえて強くなる */
 const SUPER_POOL=Object.keys(CL).filter(k=>TIER[k]>=7);
-const evoOpts=t=>{if((t.ev||0)>=Math.floor(t.lv/10))return null;if(TREE[t.cls])return TREE[t.cls];
-  const pool=SUPER_POOL.filter(k=>k!==t.cls),r=[t.cls];let x=((t.ev||0)*7919+13)>>>0;while(r.length<4&&pool.length){x=(Math.imul(x,1103515245)+12345)>>>0;r.push(pool.splice(x%pool.length,1)[0])}return r};
+// 極になったあとは、Lv110から10レベルごとに ★ がふえて強くなる（Lv110で★1、120で★2 …、形はそのまま）
+const evoOpts=t=>{if(TREE[t.cls])return(t.ev||0)>=Math.floor(t.lv/10)?null:TREE[t.cls];
+  return(t.sx||0)>=Math.max(0,Math.floor(t.lv/10)-10)?null:[t.cls]};
 const isSuper=t=>!TREE[t.cls];
 function evolve(t,c){if(isSuper(t))t.sx=(t.sx||0)+1;t.ev=(t.ev||0)+1;t.cls=c;t.bt=[]}
 /* ---------- レベル ---------- */
@@ -310,7 +354,7 @@ function renderStats(){if(!me)return;const p=ptsOf(me),cap=capOf(me);$('#stats')
   $('#stats').innerHTML=(p>0?`<div class="pts">強化ポイント ×${p}</div>`:'')+(cap>MAXP?`<div class="pts">超強化中（最大${cap}）</div>`:'')+STATS.map((s,i)=>`<div class="st"><div class="sb"><i style="width:${me.st[s.k]/cap*100}%;background:${s.c}"></i><span>${s.n}</span><em>[${i+1}]</em></div><button class="pl" data-k="${s.k}" style="background:${s.c}" ${p>0&&me.st[s.k]<cap?'':'disabled'} aria-label="${s.n}を強化">＋</button></div>`).join('')}
 $('#stats').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){up(b.dataset.k);b.blur()}});
 function renderEvo(){const o=me&&!me.dead&&evoOpts(me),el=$('#evo');if(!o){el.style.display='none';el.innerHTML='';return}
-  const sp=isSuper(me);el.style.display='flex';el.innerHTML=`<div class="h">${sp?`超進化！ どれをえらんでも ★ がふえて強くなる（いま ★${me.sx||0}）`:'進化できる！ えらんでね'}</div>`+o.map(c=>`<button class="card" data-c="${c}"><canvas width="208" height="172"></canvas><span>${sp?(c===me.cls?'★このまま':'★'+CL[c].n):CL[c].n}</span></button>`).join('');
+  const sp=isSuper(me);el.style.display='flex';el.innerHTML=`<div class="h">${sp?`最強の形「${CL[me.cls].n}」！ ★をふやしてもっと強くなる（いま ★${me.sx||0}）`:o.every(c=>CL[c].mx)?'最終形態！ 3つの「極」から1つえらんでね':'進化できる！ えらんでね'}</div>`+o.map(c=>`<button class="card" data-c="${c}"><canvas width="208" height="172"></canvas><span style="${!sp&&CL[c].n.length>7?'font-size:11px;letter-spacing:-.5px':''}">${sp?'★パワーアップ':CL[c].n}</span></button>`).join('');
   el.querySelectorAll('.card').forEach(b=>{const c=b.querySelector('canvas').getContext('2d');c.translate(104,92);drawTank(c,0,0,32,-.6,b.dataset.c,me.col,1,0)})}
 $('#evo').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!me)return;const wasS=isSuper(me);evolve(me,b.dataset.c);sfx('evo');evoShown='';fx.push({txt:wasS?`超進化！ ★${me.sx}`:CL[me.cls].n+' に進化！',x:me.x,y:me.y-60,t:0});renderEvo()});
 /* ---------- 戦闘 ---------- */
@@ -711,6 +755,10 @@ function tankMesh(t){const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial
     const km=b.k?new THREE.MeshLambertMaterial({color:KC[b.k]}):bm;if(b.k)mats.push(km);const bar=new THREE.Mesh(ge,km);bar.rotation.z=-Math.PI/2;bar.position.set(L/2,0,b.y);bar.castShadow=true;pv.add(bar);
     const ol=new THREE.Mesh(ge,OUT);ol.rotation.z=-Math.PI/2;ol.position.set(L/2,0,b.y);ol.scale.set(1.16,1.01,1.16);pv.add(ol);
     const h=new THREE.Mesh(new THREE.CircleGeometry(rt*.7,18),HOLE);h.rotation.y=Math.PI/2;h.position.set(L+.01,0,b.y);pv.add(h);g.add(pv)}
+  // 極の形には金色の王冠
+  if(CL[t.cls].mx){const gold=new THREE.MeshLambertMaterial({color:'#ffd23f',emissive:'#7a5a00'});mats.push(gold);
+    const cr=new THREE.Mesh(bgeo('crown',()=>new THREE.CylinderGeometry(.42,.36,.2,16,1,true)),gold);cr.position.y=1.12;g.add(cr);
+    for(let i=0;i<5;i++){const a=i/5*TAU,sp=new THREE.Mesh(bgeo('cspike',()=>new THREE.ConeGeometry(.09,.26,5)),gold);sp.position.set(Math.cos(a)*.4,1.33,Math.sin(a)*.4);g.add(sp)}}
   mats.push(mat,bm);g.userData={mats,cls:t.cls,mine:t===me};return g}
 const V=new THREE.Vector3(),proj=(x,y,z)=>{V.set(x,y,z).project(cam);return V.z<1?[(V.x+1)/2*vw,(1-V.y)/2*vh]:null};
 const RC=new THREE.Raycaster(),PLN=new THREE.Plane(new THREE.Vector3(0,1,0),-10),HIT=new THREE.Vector3(),NDC=new THREE.Vector2();
