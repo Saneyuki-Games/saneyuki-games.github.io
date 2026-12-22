@@ -63,6 +63,15 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .card canvas{width:100%;height:86px;cursor:pointer}
 .card span{font:800 14px "M PLUS Rounded 1c";color:#fff;background:#0004;padding:3px 0;text-shadow:0 1px 2px #000}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
+
+#tut{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;align-items:center;gap:8px;z-index:30;pointer-events:none;max-width:calc(100% - 20px)}
+#tut .tb{background:#1c2330e6;color:#fff;border:3px solid #ffd23f;border-radius:999px;padding:8px 16px;font:800 17px "M PLUS Rounded 1c",sans-serif;white-space:nowrap;animation:tpop 1.2s ease-in-out infinite;box-shadow:0 4px 14px #0005}
+#tut.done .tb{border-color:#86e27a}
+#tutSkip{pointer-events:auto;background:#3a465c;color:#fff;border:0;border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+@keyframes tpop{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.tglow{outline:4px solid #ffd23f;outline-offset:4px;border-radius:12px;animation:tglow 1s ease-in-out infinite}
+@keyframes tglow{0%,100%{outline-color:#ffd23f}50%{outline-color:#ffd23f33}}
+@media(max-width:600px){#tut{top:auto;bottom:170px}#tut .tb{font-size:14px;padding:6px 12px}}
 #over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#1c2330b3;padding:16px}
 .box{background:var(--bg);border:3px solid #3a465c;border-radius:16px;padding:22px;max-width:440px;width:100%;text-align:center}
 .box h2{font:400 32px/1.1 "Dela Gothic One",sans-serif;margin:0 0 8px}
@@ -88,6 +97,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
   <div class="stage" id="stage">
     <canvas id="gl"></canvas><canvas id="cv"></canvas>
     <div id="evo"></div>
+    <div id="tut"><div class="tb" id="tutTx"></div><button id="tutSkip">スキップ ⏭</button></div>
     <div id="stats"></div>
     <div id="ask"><div class="box"><h2>ホームに戻る？</h2><p>今のゲームは終わります</p><button class="go" id="askY">ホームに戻る</button><br><button class="go sub" id="askN">つづける</button></div></div>
     <div id="over"><div class="box" id="box">
@@ -336,7 +346,7 @@ function spawnBot(){const used=tanks.filter(o=>!o.dead).map(o=>o.name),free=NAME
   if(me&&!me.dead){let k=0;while(dist(t,me)<900&&k++<30){t.x=rnd(200,WS-200);t.y=rnd(200,WS-200)}}tanks.push(t)}
 function startGame(lv){au();sfx('start');lv=typeof lv==='number'?lv:1;DYN.clear();shapes=[];bullets=[];beams=[];fx=[];tanks=[];for(let i=0;i<NSQ;i++)addShape('sq');for(let i=0;i<NTR;i++)addShape('tri');for(let i=0;i<NPE;i++)addShape('pent');
   me=newTank(false,'あなた','#f14e54');me.x=rnd(500,WS-500);me.y=rnd(500,WS-500);me.score=XT[lv];me.lv=lv;me.r=24*(1+(Math.min(lv,LC)-1)*.012);me.hp=der(me).max;tanks.push(me);evoShown='';if(lv>1)fx.push({txt:`Lv ${lv} からスタート！`,x:me.x,y:me.y-60,t:0});for(let i=0;i<NBOT;i++)spawnBot();
-  camX=me.x;camY=me.y;state='play';$('#over').style.display='none';renderStats();renderEvo()}
+  camX=me.x;camY=me.y;state='play';$('#over').style.display='none';renderStats();renderEvo();showTut()}
 /* ---------- 入力 ---------- */
 let spin=false,lastIn=null;let isTouch=matchMedia('(pointer:coarse)').matches;const keys={};let mouse={x:0,y:0,down:false},touchMove=null,touchAim=null;
 // ひみつのコマンド：WASDで「wswsadadwasdwsadwsadwsad」と打つと、レベルが100上がる
@@ -652,7 +662,7 @@ function startOnlineRound(r,seed){ON.round=r;ON.seed=seed;DYN.clear();bullets=[]
   me=newTank(false,ON.name,ON.col);me.x=rnd(400,WS-400);me.y=rnd(400,WS-400);me.hp=der(me).max;tanks=[me];
   ON.kills=[];ON.hits=[];ON.pend={};ON.ds=0;ON.kb='';ON.kx=0;ON.seenDs.clear();ON.lastPs=null;evoShown='';
   if(ON.host){ON.cred=[];ON.g='play';ON.endAt=Date.now()+ROUND_MS;const n=Math.max(0,TOTAL-Math.max(1,ON.humans.length));for(let i=0;i<n;i++)spawnBot()}
-  camX=me.x;camY=me.y;state='play';$('#over').style.display='none';au();sfx('start');renderStats();renderEvo()}
+  camX=me.x;camY=me.y;state='play';$('#over').style.display='none';au();sfx('start');renderStats();renderEvo();showTut()}
 function endRound(){ON.g='end';ON.res=[...tanks].filter(t=>!t.gone).sort((a,b)=>b.score-a.score).slice(0,10).map(t=>[t.name,Math.floor(t.score),t.bot?0:1,t===me?ON.myPeer:(t.peer||'')]);showResults(ON.res)}
 function showResults(res){state='end';sfx('over');$('#stats').style.display='none';$('#evo').style.display='none';$('#over').style.display='flex';
   const top=res[0];$('#box').innerHTML=`<h2>しゅうりょう！</h2>${top?`<p class="big">優勝：${esc(top[0])}（${fmt(top[1])}）</p>`:''}
@@ -804,6 +814,7 @@ function draw(dt){
       ctx.font='800 11px "M PLUS Rounded 1c",sans-serif';ctx.lineWidth=3;ctx.strokeText(`Lv${t.lv} ${CL[t.cls].n}`,pt[0],pt[1]-8);ctx.fillText(`Lv${t.lv} ${CL[t.cls].n}`,pt[0],pt[1]-8)}}
   for(const fz of fx)if(fz.txt){const p=proj(fz.x,40+fz.t*50,fz.y);if(!p)continue;ctx.globalAlpha=Math.min(1,(1.2-fz.t)*3);ctx.font='800 22px "M PLUS Rounded 1c",sans-serif';ctx.lineWidth=5;ctx.strokeStyle='#333';ctx.strokeText(fz.txt,p[0],p[1]);ctx.fillStyle='#ffe869';ctx.fillText(fz.txt,p[0],p[1]);ctx.globalAlpha=1}
   if(state!=='play'||!me)return;
+  tutDraw();
   // 下のスコア・レベル
   const nar=vw<600,bw=nar?vw*.6:Math.min(360,vw-40),bx=vw/2-bw/2,by=vh-54;
   if(!nar){ctx.font='400 26px "Dela Gothic One",sans-serif';ctx.lineWidth=6;ctx.strokeStyle='#333';ctx.strokeText('あなた',vw/2,by-36);ctx.fillStyle='#fff';ctx.fillText('あなた',vw/2,by-36)}
@@ -832,11 +843,39 @@ function draw(dt){
   // スマホのスティック
   for(const s of[touchMove,touchAim])if(s){ctx.strokeStyle='#0004';ctx.lineWidth=3;ctx.beginPath();ctx.arc(s.ox,s.oy,50,0,TAU);ctx.stroke();ctx.fillStyle='#0003';ctx.beginPath();const dx=s.x-s.ox,dy=s.y-s.oy,l=Math.min(1,50/(Math.hypot(dx,dy)||1));ctx.arc(s.ox+dx*l,s.oy+dy*l,22,0,TAU);ctx.fill()}
 }
-let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(ON.on){netRecv();ON.sendT-=dt;if(ON.sendT<=0){ON.sendT=ON.host?.1:.08;netSend()}}if(state==='play'&&!paused)update(dt);else if(shapes.length)for(const s of shapes){s.a+=s.va*dt}draw(dt);requestAnimationFrame(loop)}
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(ON.on){netRecv();ON.sendT-=dt;if(ON.sendT<=0){ON.sendT=ON.host?.1:.08;netSend()}}if(state==='play'&&!paused){update(dt);tutTick(dt)}else if(shapes.length)for(const s of shapes){s.a+=s.va*dt}draw(dt);requestAnimationFrame(loop)}
 const spinUI=()=>{$('#spin').textContent=spin?'🔄 自動回転 ON':'🔄 自動回転 OFF';$('#spin').classList.toggle('on',spin)};spinUI();
 // ホームに戻る（遊んでいる時は、まちがえて押してもいいように確認する）
 let paused=false;
-const goHome=()=>{$('#ask').style.display='none';paused=false;leaveRoom()};
+const goHome=()=>{$('#ask').style.display='none';closeTut();paused=false;leaveRoom()};
+// ---------- チュートリアル（遊びながら覚える。いつでもスキップできる） ----------
+// 0 動く → 1 図形をこわす → 2 ＋で強化 → 3 Lv10で進化 → 4 おわり
+const TUTH=()=>[isTouch?'👆 左をなぞって動こう':'⌨️ WASD で動こう','🎯 図形をこわそう！','💪 ＋ をおして強くしよう！',`🚀 Lv10 で進化！（いま Lv${me?me.lv:1}）`,'🎉 じゅんび完了！ ランキング1位をめざそう'];
+let tut={on:false,step:0,x:0,y:0,sc:0,pt:0,t:0,target:null};
+function showTut(){if(!me)return;tut={on:true,step:0,x:me.x,y:me.y,sc:me.score,pt:0,t:0,target:null};$('#tut').style.display='flex';tutUI()}
+function closeTut(){tut.on=false;$('#tut').style.display='none';$('#stats').classList.remove('tglow');$('#evo').classList.remove('tglow')}
+function tutGo(s){tut.step=s;tut.t=0;if(me){tut.sc=me.score;tut.pt=ptsOf(me)}tutUI();try{sfx('up')}catch(e){}}
+function tutUI(){$('#tutTx').textContent=TUTH()[tut.step];$('#tut').classList.toggle('done',tut.step===4);
+  $('#stats').classList.toggle('tglow',tut.step===2);$('#evo').classList.toggle('tglow',tut.step===3&&!!evoOpts(me))}
+function tutTick(dt){if(!tut.on||!me||me.dead)return;tut.t+=dt;const s=tut.step;
+  if(s===0&&Math.hypot(me.x-tut.x,me.y-tut.y)>180)tutGo(1);
+  else if(s===1){if(me.score>tut.sc)tutGo(ptsOf(me)>0?2:3)}
+  else if(s===2){if(ptsOf(me)<tut.pt||ptsOf(me)===0)tutGo(3);else tut.pt=ptsOf(me)}
+  else if(s===3){if(me.cls!=='basic')tutGo(4);else if(tut.t>.5){tut.t=0;tutUI()}}
+  else if(s===4&&tut.t>3)closeTut()}
+// 画面の上に出す矢印（図形をこわす時）
+function tutDraw(){if(!tut.on||!me||me.dead)return;const now=performance.now()/1000;
+  if(tut.step===0){const b=Math.sin(now*5)*8;ctx.save();ctx.globalAlpha=.9;
+    if(isTouch){const x=vw*.22+Math.sin(now*2)*30,y=vh*.68+b;ctx.font='44px sans-serif';ctx.fillText('👆',x,y);ctx.strokeStyle='#ffffffaa';ctx.lineWidth=4;ctx.setLineDash([8,8]);ctx.beginPath();ctx.arc(vw*.22,vh*.68-14,46,0,TAU);ctx.stroke()}
+    else{const p=proj(me.x,0,me.y+me.r+40);if(p){const ks=[['W',0,-1],['A',-1,0],['S',0,0],['D',1,0]],kk=Math.floor(now*2.5)%4;
+      for(let i=0;i<4;i++){const[l,dx,dy]=ks[i],x=p[0]+dx*36,y=p[1]+34+dy*36;ctx.fillStyle=i===kk?'#ffd23f':'#ffffffdd';ctx.strokeStyle='#333';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x-15,y-15,30,30,6);ctx.fill();ctx.stroke();
+        ctx.fillStyle='#333';ctx.font='800 16px "M PLUS Rounded 1c",sans-serif';ctx.fillText(l,x,y+6)}}}
+    ctx.restore();return}
+  if(tut.step===1){let best=null,bd=1e9;for(const s of shapes){if(s.type==='alpha')continue;const d=Math.hypot(s.x-me.x,s.y-me.y);if(d<bd){bd=d;best=s}}if(!best)return;
+    const p=proj(best.x,SHH[best.type]+40,best.y),m=proj(me.x,30,me.y);if(!p||!m)return;const b=Math.abs(Math.sin(now*5))*10;
+    ctx.save();ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.setLineDash([10,10]);ctx.lineDashOffset=-now*40;ctx.beginPath();ctx.moveTo(m[0],m[1]);ctx.lineTo(p[0],p[1]+20);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#ffd23f';ctx.strokeStyle='#333';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p[0],p[1]+8-b);ctx.lineTo(p[0]-16,p[1]-14-b);ctx.lineTo(p[0]+16,p[1]-14-b);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
+$('#tutSkip').onclick=e=>{e.currentTarget.blur();closeTut()};
 $('#home').onclick=e=>{e.currentTarget.blur();if(state==='title')return;if(state==='play'){paused=!ON.on;$('#ask').style.display='flex';return}goHome()};
 $('#askY').onclick=goHome;$('#askN').onclick=()=>{$('#ask').style.display='none';paused=false};
 const togSpin=()=>{spin=!spin;spinUI();if(me&&!me.dead&&state==='play')fx.push({txt:spin?'自動回転 ON':'自動回転 OFF',x:me.x,y:me.y-60,t:0})};$('#spin').onclick=e=>{togSpin();e.currentTarget.blur()};
