@@ -51,6 +51,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .pts{font:800 14px "M PLUS Rounded 1c";color:#333;text-shadow:0 0 3px #fff}
 #stats.mini{left:6px;right:6px;bottom:96px;width:auto;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 #stats.mini .pts{width:100%;font-size:13px}
+.autob{display:block;width:100%;margin:2px 0 4px;padding:7px 8px;border:0;border-radius:9px;background:linear-gradient(90deg,#ffb020,#ff6a3d);color:#fff;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 2px 0 #b8481f;pointer-events:auto}
+.autob:active{transform:translateY(2px);box-shadow:none}
 .mb{flex:1 1 40px;min-height:44px;border-radius:10px;border:2px solid #3f3f3f;font:800 12px/1.1 "M PLUS Rounded 1c";color:#fff;text-shadow:0 1px 2px #000;padding:2px 0}
 .mb small{display:block;font-size:10px}.mb:disabled{opacity:.3}
 #evo{position:absolute;left:10px;top:10px;display:none;flex-wrap:wrap;gap:8px;max-width:calc(100% - 200px)}
@@ -337,6 +339,12 @@ function startGame(lv){au();sfx('start');lv=typeof lv==='number'?lv:1;DYN.clear(
   camX=me.x;camY=me.y;state='play';$('#over').style.display='none';renderStats();renderEvo()}
 /* ---------- 入力 ---------- */
 let spin=false,lastIn=null;let isTouch=matchMedia('(pointer:coarse)').matches;const keys={};let mouse={x:0,y:0,down:false},touchMove=null,touchAim=null;
+// ひみつのコマンド：WASDで「wswsadadwasdwsadwsadwsad」と打つと、レベルが100上がる
+{const CODE='wswsadadwasdwsadwsadwsad';let buf='';
+ addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(!'wasd'.includes(k)||k.length!==1)return;
+  buf=(buf+k).slice(-CODE.length);if(buf!==CODE)return;buf='';
+  if(!me||me.dead||me.lv>=MAXLV)return;const to=Math.min(MAXLV,me.lv+100);gain(me,Math.max(0,XT[to]-me.score));
+  fx.push({txt:'ひみつのコマンド！ レベル+100',x:me.x,y:me.y-80,t:0});try{sfx('lvl')}catch(_){} })}
 addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;
   if(k==='m'){togSnd();return}if(k==='c'){togSpin();return}if(state!=='play')return;if(/^[1-7]$/.test(k))up(STATS[+k-1].k)});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.down=false});
@@ -348,11 +356,15 @@ const pend=e=>{if(e.pointerType==='mouse'){mouse.down=false;return}if(touchMove&
 cv.addEventListener('pointerup',pend);cv.addEventListener('pointercancel',pend);
 /* ---------- 強化・進化 UI ---------- */
 function up(k){if(!me||ptsOf(me)<=0||me.st[k]>=capOf(me))return;const om=der(me).max,was=capOf(me);me.st[k]++;sfx('up',.03);if(capOf(me)>was){sfx('evo');fx.push({txt:'超強化 解放！ あと10こずつ強化できる',x:me.x,y:me.y-80,t:0});}if(k==='hp')me.hp+=der(me).max-om;renderStats()}
+// 自動で振り分け：ポイントがなくなるまで、いちばん低い強化から順に1つずつ上げる（バランスよく）
+function autoUp(){if(!me)return;let g=0;while(ptsOf(me)>0&&g++<5000){const cap=capOf(me);let best=null;for(const s of STATS){const v=me.st[s.k];if(v<cap&&(best===null||v<me.st[best]))best=s.k}if(!best)break;up(best)}
+  fx.push({txt:'自動で振り分けた！',x:me.x,y:me.y-80,t:0});renderStats()}
+const AUTOB=p=>p>=10?`<button class="autob" data-auto="1">⚡ 自動で振り分け（×${p}）</button>`:'';
 function renderStats(){if(!me)return;const p=ptsOf(me),cap=capOf(me);$('#stats').style.display=state==='play'&&(!isTouch||p>0)?(stage.clientWidth<600?'flex':'grid'):'none';
   const nar=stage.clientWidth<600;$('#stats').classList.toggle('mini',nar);
-  if(nar){$('#stats').innerHTML=`<div class="pts">強化 ×${p}</div>`+STATS.map(s=>`<button class="mb" data-k="${s.k}" style="background:${s.c}" ${p>0&&me.st[s.k]<cap?'':'disabled'}>${s.s}<small>${me.st[s.k]}/${cap}</small></button>`).join('');return}
-  $('#stats').innerHTML=(p>0?`<div class="pts">強化ポイント ×${p}</div>`:'')+(cap>MAXP?`<div class="pts">超強化中（最大${cap}）</div>`:'')+STATS.map((s,i)=>`<div class="st"><div class="sb"><i style="width:${me.st[s.k]/cap*100}%;background:${s.c}"></i><span>${s.n}</span><em>[${i+1}]</em></div><button class="pl" data-k="${s.k}" style="background:${s.c}" ${p>0&&me.st[s.k]<cap?'':'disabled'} aria-label="${s.n}を強化">＋</button></div>`).join('')}
-$('#stats').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){up(b.dataset.k);b.blur()}});
+  if(nar){$('#stats').innerHTML=`<div class="pts">強化 ×${p}</div>`+AUTOB(p)+STATS.map(s=>`<button class="mb" data-k="${s.k}" style="background:${s.c}" ${p>0&&me.st[s.k]<cap?'':'disabled'}>${s.s}<small>${me.st[s.k]}/${cap}</small></button>`).join('');return}
+  $('#stats').innerHTML=(p>0?`<div class="pts">強化ポイント ×${p}</div>`:'')+AUTOB(p)+(cap>MAXP?`<div class="pts">超強化中（最大${cap}）</div>`:'')+STATS.map((s,i)=>`<div class="st"><div class="sb"><i style="width:${me.st[s.k]/cap*100}%;background:${s.c}"></i><span>${s.n}</span><em>[${i+1}]</em></div><button class="pl" data-k="${s.k}" style="background:${s.c}" ${p>0&&me.st[s.k]<cap?'':'disabled'} aria-label="${s.n}を強化">＋</button></div>`).join('')}
+$('#stats').addEventListener('click',e=>{const a=e.target.closest('[data-auto]');if(a){autoUp();a.blur();return}const b=e.target.closest('[data-k]');if(b){up(b.dataset.k);b.blur()}});
 function renderEvo(){const o=me&&!me.dead&&evoOpts(me),el=$('#evo');if(!o){el.style.display='none';el.innerHTML='';return}
   const sp=isSuper(me);el.style.display='flex';el.innerHTML=`<div class="h">${sp?`最強の形「${CL[me.cls].n}」！ ★をふやしてもっと強くなる（いま ★${me.sx||0}）`:o.every(c=>CL[c].mx)?'最終形態！ 3つの「極」から1つえらんでね':'進化できる！ えらんでね'}</div>`+o.map(c=>`<button class="card" data-c="${c}"><canvas width="208" height="172"></canvas><span style="${!sp&&CL[c].n.length>7?'font-size:11px;letter-spacing:-.5px':''}">${sp?'★パワーアップ':CL[c].n}</span></button>`).join('');
   el.querySelectorAll('.card').forEach(b=>{const c=b.querySelector('canvas').getContext('2d');c.translate(104,92);drawTank(c,0,0,32,-.6,b.dataset.c,me.col,1,0)})}
