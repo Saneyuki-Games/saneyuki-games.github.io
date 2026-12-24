@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>オーラクラッシュ｜無料ブラウザ3D能力バトルゲーム - SANEYUKI GAMES</title>
-<meta name="description" content="オーラクラッシュ：ブラウザですぐ遊べる無料の3D能力バトルゲーム。炎・氷・雷・風など8つの能力とコピー能力で、モンスターや魔王とたたかおう。能力ごとにちがう必殺技のアニメーション、声つきで進む全12章のストーリー、つばさやペットが買えるオーラショップもあり。登録なし・スマホでも遊べます。">
+<meta name="description" content="オーラクラッシュ：ブラウザですぐ遊べる無料の3D能力バトルゲーム。炎・氷・雷・風、そして最強の「星」など10の能力で、モンスターや魔王とたたかおう。能力ごとにちがう必殺技のアニメーション、声つきで進む全12章のストーリー、つばさやペットが買えるオーラショップもあり。登録なし・スマホでも遊べます。">
 <link rel="canonical" href="https://saneyuki-games.github.io/aura-crash/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="SANEYUKI GAMES">
 <meta property="og:title" content="オーラクラッシュ｜無料ブラウザ3D能力バトルゲーム - SANEYUKI GAMES"><meta property="og:description" content="かっこいい必殺技で魔王をたおせ！声つきストーリーを楽しめる、無料の3D能力バトルゲームです。">
 <meta property="og:url" content="https://saneyuki-games.github.io/aura-crash/"><meta property="og:image" content="https://saneyuki-games.github.io/aura-crash/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "オーラクラッシュ", "url": "https://saneyuki-games.github.io/aura-crash/", "description": "オーラクラッシュ：ブラウザですぐ遊べる無料の3D能力バトルゲーム。炎・氷・雷・風など8つの能力とコピー能力で、モンスターや魔王とたたかおう。能力ごとにちがう必殺技のアニメーション、声つきで進む全12章のストーリー、つばさやペットが買えるオーラショップもあり。登録なし・スマホでも遊べます。", "genre": ["アクション", "バトル"], "gamePlatform": "Web browser", "playMode": "SinglePlayer", "applicationCategory": "Game", "operatingSystem": "Any", "inLanguage": "ja", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "author": {"@type": "Person", "name": "真之"}, "publisher": {"@type": "Organization", "name": "SANEYUKI GAMES", "url": "https://saneyuki-games.github.io/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "オーラクラッシュ", "url": "https://saneyuki-games.github.io/aura-crash/", "description": "オーラクラッシュ：ブラウザですぐ遊べる無料の3D能力バトルゲーム。炎・氷・雷・風、そして最強の「星」など10の能力で、モンスターや魔王とたたかおう。能力ごとにちがう必殺技のアニメーション、声つきで進む全12章のストーリー、つばさやペットが買えるオーラショップもあり。登録なし・スマホでも遊べます。", "genre": ["アクション", "バトル"], "gamePlatform": "Web browser", "playMode": "SinglePlayer", "applicationCategory": "Game", "operatingSystem": "Any", "inLanguage": "ja", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "author": {"@type": "Person", "name": "真之"}, "publisher": {"@type": "Organization", "name": "SANEYUKI GAMES", "url": "https://saneyuki-games.github.io/"}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
 <style>
@@ -23,6 +23,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .big{font-family:var(--num);line-height:1.05}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:560px) and (orientation:portrait){#title small{display:none}}
+#picks .st:not(.lock){border-image:linear-gradient(90deg,#ff7ae6,#ffe27a,#7ae9ff,#b78cff) 1}#picks .st{color:#ffd7f6}#picks .st[aria-pressed=true]{color:#111}
 @media(orientation:portrait){#title .sgback{position:fixed;left:12px;top:118px;margin:0}}
 </style>
 </head>
@@ -214,7 +215,7 @@ const ARENA=24;
 
 /* ================= ルビ（ふりがな）=================
    漢字のことばの後ろに読みを書く。送りがな つきの読み分けは RUBY2 に「漢字{よみ}かな」で書く */
-const RUBY1='白上虎太郎しらかみこたろう 中国ちゅうごく 東北とうほく 玄野武宏くろのたけひろ 麒きが 島宗麟しまそうりん 九州きゅうしゅう 雀松朱司わかまつあかし 中部ちゅうぶ 音声合成おんせいごうせい 耳みみ 天使てんし 悪魔あくま 帽子ぼうし 角つの 王冠おうかん 頭あたま 目玉めだま 雷鳥らいちょう 輪わ 炎竜えんりゅう 魔法使まほうつか 強化きょうか 仲間なかま 黄金おうごん 桜さくら 稲妻いなずま 銀河ぎんが 虹にじ 王者おうじゃ 最大さいだい 星ほし 星眼せいがん 祭壇さいだん 鏡かがみ 鏡狼きょうろう 鏡竜きょうりゅう 星鳥せいちょう 月蛇げつじゃ 銀色ぎんいろ 丘おか 門番もんばん 背中せなか 天気てんき 今日きょう 感かん 若わか 物語ものがたり 本物ほんもの 墓はか 旅たび 部ぶ 夜空よぞら 蛇へび 忘わす 本気ほんき 種類しゅるい 参上さんじょう 自分じぶん 氷鳥ひょうちょう 足音あしおと 元気げんき 光狼こうろう 暗黒鳥あんこくちょう 見守みまも 影竜えいりゅう 中ちゅう 影かげ 道みち 迷路めいろ 骨ほね 糸いと 狼おおかみ 橋はし 大鬼おおおに 通とお 疾風しっぷう 疾風狼しっぷうろう 番犬ばんけん 嵐あらし 洞窟どうくつ 百階ひゃっかい 何階なんかい 巨人きょじん 溶岩ようがん 溶岩巨人ようがんきょじん 軍団ぐんだん 女王じょおう 回廊かいろう 玉座ぎょくざ 奥おく 首くび 開あ 棒ぼう 巣す 中心ちゅうしん 巻ま 井戸いど 像ぞう 絵え 一匹いっぴき 一本いっぽん 一気いっき 一歩いっぽ 月つき 広間ひろま 大広間おおひろま 砂蜘蛛すなぐも 泣な 山やま 思おも 入口いりぐち 走はし 雷蛇らいじゃ 食た 屋上おくじょう 細ほそ 大群たいぐん 二ふた 角笛つのぶえ 今いま 多おお 静しず 残のこ 毎日まいにち 友とも 案内あんない 気味きみ 悪わる 敵てき 強敵きょうてき 虚眼きょがん 笑わら 黒くろ 顔かお 文字もじ 仲間なかま 失うしな 男おとこ 武器ぶき 礼れい 勝か 進すす 応援おうえん 同時どうじ 能力のうりょく 先さき 体たい 抜ぬ 達成たっせい 必殺技ひっさつわざ 必殺ひっさつ 全部ぜんぶ 使つか 手て 人ひと 人間にんげん 英雄えいゆう 八やっ 合あ 合計ごうけい 魔王まおう 魔王城まおうじょう 光ひかり 光弾こうだん 閃光せんこう 結晶けっしょう 封印ふういん 買か 見み 進化しんか 攻撃こうげき 倍ばい 倍速ばいそく 時間じかん 待ま 矢印やじるし 子孫しそん 高たか 高速こうそく 最高さいこう 行い 一緒いっしょ 負ま 後悔こうかい 巨神きょしん 岩巨神がんきょしん 子こ 何なに 伝つた 本当ほんとう 約束やくそく 足あし 無限むげん 上うえ 楽らく 押お 連射れんしゃ 虚無きょむ 封ふう 力ちから 覚醒かくせい 竜りゅう 竜巻たつまき 将軍しょうぐん 気き 調子ちょうし 助たす 明あ 小ちい 小鬼こおに 取と 神殿しんでん 神かみ 家いえ 平気へいき 金かね 金色きんいろ 黄金おうごん 元もと 消き 貫通かんつう 相手あいて 追お 世界せかい 平和へいわ 守まも 弱よわ 天空てんくう 遺跡いせき 風かぜ 突風とっぷう 台風たいふう 烈風れっぷう 大蛇だいじゃ 町まち 雷かみなり 落雷らくらい 雷鳥らいちょう 雷鳴らいめい 雷獣らいじゅう 雷球らいきゅう 雷速らいそく 落お 炎ほのお 炎竜えんりゅう 火炎かえん 火炎弾かえんだん 爆炎ばくえん 邪炎じゃえん 邪炎弾じゃえんだん 黒炎こくえん 声こえ 滅ほろ 全滅ぜんめつ 仮かり 戦せん 年ねん 吹雪ふぶき 氷原ひょうげん 空そら 青空あおぞら 真空しんくう 半分はんぶん 集あつ 者もの 自由じゆう 完全かんぜん 完了かんりょう 完かん 受う 立た 最初さいしょ 民たみ 作つく 古ふる 今夜こんや 昼ひる 暗くら 暗黒あんこく 暗黒星あんこくせい 赤あか 大物おおもの 形かたち 復活ふっかつ 稼かせ 速はや 城しろ 門もん 章しょう 番ばん 番人ばんにん 北きた 大地だいち 島しま 少すこ 新あたら 技わざ 開放かいほう 解放かいほう 選えら 剣けん 星剣せいけん 紋章もんしょう 雷光砲らいこうほう 虚空斬こくうぎ 永久凍結えいきゅうとうけつ 水晶すいしょう 大剣たいけん 巨剣きょけん 剣閃けんせん 剣陣けんじん 逃に 遊あそ 先祖せんぞ 手下てした 目め 近ちか 決き 決戦けっせん 軍ぐん 巨獣きょじゅう 場所ばしょ 一度いちど 強つよ 強化きょうか 来き 精霊せいれい 玉たま 火ひ 砂すな 砂嵐すなあらし 花はな 弾だん 会話かいわ 停止ていし 一時停止いちじていし 三連さんれん 三段さんだん 三日月みかづき 三爪さんそう 与あた 音おと 効果音こうかおん 効果こうか 数字すうじ 秒数びょうすう 秒びょう 柱はしら 柱陣ちゅうじん 凍結とうけつ 凍こお 墓標ぼひょう 王座おうざ 間ま 瞬間しゅんかん 要塞ようさい 雨あめ 五月雨さみだれ 動うご 十字じゅうじ 裁さば 千年せんねん 千年前せんねんまえ 前まえ 同おな 双竜巻そうたつまき 呪のろ 輪わ 回転かいてん 地割じわ 地面じめん 地ち 大おお 巨大きょだい 牙きば 氷塊ひょうかい 大氷塊だいひょうかい 大火柱だいひばしら 大跳躍だいちょうやく 跳躍ちょうやく 天使てんし 天眼てんがん 威力いりょく 岩いわ 岩石がんせき 連弾れんだん 投な 盾たて 一発いっぱつ 重おも 重力じゅうりょく 重力球じゅうりょくきゅう 鳥とり 飛と 崩くず 嵐蛇らんじゃ 左下ひだりした 墓場はかば 骨ほね 帯電たいでん 当あ 勝利しょうり 経験値けいけんち 持も 旅立たびだ 朝あさ 雲くも 長なが 長押ながお 階段かいだん 星ほし 虚星群きょせいぐん 流星群りゅうせいぐん 最大さいだい 一撃いちげき 最強さいきょう 数かぞ 撃う 最後さいご 最終さいしゅう 最終章さいしゅうしょう 最終決戦さいしゅうけっせん 記録きろく 村むら 言い 言葉ことば 業火ごうか 次元じげん 氷こおり 氷山ひょうざん 氷晶ひょうしょう 氷槍ひょうそう 氷狼ひょうろう 鎧よろい 歩ある 海うみ 隕石いんせき 爆発ばくはつ 減へ 火山かざん 放射ほうしゃ 灼熱しゃくねつ 中なか 夢ゆめ 壁かべ 煮に 突進とっしん 王おう 画面がめん 止と 真しん 乱舞らんぶ 神鳴かみな 移動いどう 回避かいひ 稲妻いなずま 終お 終末しゅうまつ 終焉しゅうえん 絶対零度ぜったいれいど 聖せい 分身ぶんしん 渦うず 虚蜘蛛うつろぐも 討伐とうばつ 円えん 追尾ついび 虚弾きょだん 追跡ついせき 邪竜王じゃりゅうおう 邪竜じゃりゅう 邪霊じゃれい 召喚しょうかん 鉄てつ 闇やみ 結界けっかい 電撃弾でんげきだん 電磁砲でんじほう 鬼火おにび 聞き 夜よる 怒いか 拾ひろ 制覇せいは 第だい 話はな 秘密ひみつ 羽はね 祭壇さいだん 物語ものがたり 炎壁えんへき 波なみ 獣けもの 開始かいし 時とき 天てん 広ひろ 帰かえ 出で 吸す 塔とう';
+const RUBY1='衛星えいせい 銀河ぎんが 惑星わくせい 宇宙うちゅう 超新星ちょうしんせい 流星群りゅうせいぐん 彗星すいせい 星座せいざ 庭にわ 光ひかり 白上虎太郎しらかみこたろう 中国ちゅうごく 東北とうほく 玄野武宏くろのたけひろ 麒きが 島宗麟しまそうりん 九州きゅうしゅう 雀松朱司わかまつあかし 中部ちゅうぶ 音声合成おんせいごうせい 耳みみ 天使てんし 悪魔あくま 帽子ぼうし 角つの 王冠おうかん 頭あたま 目玉めだま 雷鳥らいちょう 輪わ 炎竜えんりゅう 魔法使まほうつか 強化きょうか 仲間なかま 黄金おうごん 桜さくら 稲妻いなずま 銀河ぎんが 虹にじ 王者おうじゃ 最大さいだい 星ほし 星眼せいがん 祭壇さいだん 鏡かがみ 鏡狼きょうろう 鏡竜きょうりゅう 星鳥せいちょう 月蛇げつじゃ 銀色ぎんいろ 丘おか 門番もんばん 背中せなか 天気てんき 今日きょう 感かん 若わか 物語ものがたり 本物ほんもの 墓はか 旅たび 部ぶ 夜空よぞら 蛇へび 忘わす 本気ほんき 種類しゅるい 参上さんじょう 自分じぶん 氷鳥ひょうちょう 足音あしおと 元気げんき 光狼こうろう 暗黒鳥あんこくちょう 見守みまも 影竜えいりゅう 中ちゅう 影かげ 道みち 迷路めいろ 骨ほね 糸いと 狼おおかみ 橋はし 大鬼おおおに 通とお 疾風しっぷう 疾風狼しっぷうろう 番犬ばんけん 嵐あらし 洞窟どうくつ 百階ひゃっかい 何階なんかい 巨人きょじん 溶岩ようがん 溶岩巨人ようがんきょじん 軍団ぐんだん 女王じょおう 回廊かいろう 玉座ぎょくざ 奥おく 首くび 開あ 棒ぼう 巣す 中心ちゅうしん 巻ま 井戸いど 像ぞう 絵え 一匹いっぴき 一本いっぽん 一気いっき 一歩いっぽ 月つき 広間ひろま 大広間おおひろま 砂蜘蛛すなぐも 泣な 山やま 思おも 入口いりぐち 走はし 雷蛇らいじゃ 食た 屋上おくじょう 細ほそ 大群たいぐん 二ふた 角笛つのぶえ 今いま 多おお 静しず 残のこ 毎日まいにち 友とも 案内あんない 気味きみ 悪わる 敵てき 強敵きょうてき 虚眼きょがん 笑わら 黒くろ 顔かお 文字もじ 仲間なかま 失うしな 男おとこ 武器ぶき 礼れい 勝か 進すす 応援おうえん 同時どうじ 能力のうりょく 先さき 体たい 抜ぬ 達成たっせい 必殺技ひっさつわざ 必殺ひっさつ 全部ぜんぶ 使つか 手て 人ひと 人間にんげん 英雄えいゆう 八やっ 合あ 合計ごうけい 魔王まおう 魔王城まおうじょう 光ひかり 光弾こうだん 閃光せんこう 結晶けっしょう 封印ふういん 買か 見み 進化しんか 攻撃こうげき 倍ばい 倍速ばいそく 時間じかん 待ま 矢印やじるし 子孫しそん 高たか 高速こうそく 最高さいこう 行い 一緒いっしょ 負ま 後悔こうかい 巨神きょしん 岩巨神がんきょしん 子こ 何なに 伝つた 本当ほんとう 約束やくそく 足あし 無限むげん 上うえ 楽らく 押お 連射れんしゃ 虚無きょむ 封ふう 力ちから 覚醒かくせい 竜りゅう 竜巻たつまき 将軍しょうぐん 気き 調子ちょうし 助たす 明あ 小ちい 小鬼こおに 取と 神殿しんでん 神かみ 家いえ 平気へいき 金かね 金色きんいろ 黄金おうごん 元もと 消き 貫通かんつう 相手あいて 追お 世界せかい 平和へいわ 守まも 弱よわ 天空てんくう 遺跡いせき 風かぜ 突風とっぷう 台風たいふう 烈風れっぷう 大蛇だいじゃ 町まち 雷かみなり 落雷らくらい 雷鳥らいちょう 雷鳴らいめい 雷獣らいじゅう 雷球らいきゅう 雷速らいそく 落お 炎ほのお 炎竜えんりゅう 火炎かえん 火炎弾かえんだん 爆炎ばくえん 邪炎じゃえん 邪炎弾じゃえんだん 黒炎こくえん 声こえ 滅ほろ 全滅ぜんめつ 仮かり 戦せん 年ねん 吹雪ふぶき 氷原ひょうげん 空そら 青空あおぞら 真空しんくう 半分はんぶん 集あつ 者もの 自由じゆう 完全かんぜん 完了かんりょう 完かん 受う 立た 最初さいしょ 民たみ 作つく 古ふる 今夜こんや 昼ひる 暗くら 暗黒あんこく 暗黒星あんこくせい 赤あか 大物おおもの 形かたち 復活ふっかつ 稼かせ 速はや 城しろ 門もん 章しょう 番ばん 番人ばんにん 北きた 大地だいち 島しま 少すこ 新あたら 技わざ 開放かいほう 解放かいほう 選えら 剣けん 星剣せいけん 紋章もんしょう 雷光砲らいこうほう 虚空斬こくうぎ 永久凍結えいきゅうとうけつ 水晶すいしょう 大剣たいけん 巨剣きょけん 剣閃けんせん 剣陣けんじん 逃に 遊あそ 先祖せんぞ 手下てした 目め 近ちか 決き 決戦けっせん 軍ぐん 巨獣きょじゅう 場所ばしょ 一度いちど 強つよ 強化きょうか 来き 精霊せいれい 玉たま 火ひ 砂すな 砂嵐すなあらし 花はな 弾だん 会話かいわ 停止ていし 一時停止いちじていし 三連さんれん 三段さんだん 三日月みかづき 三爪さんそう 与あた 音おと 効果音こうかおん 効果こうか 数字すうじ 秒数びょうすう 秒びょう 柱はしら 柱陣ちゅうじん 凍結とうけつ 凍こお 墓標ぼひょう 王座おうざ 間ま 瞬間しゅんかん 要塞ようさい 雨あめ 五月雨さみだれ 動うご 十字じゅうじ 裁さば 千年せんねん 千年前せんねんまえ 前まえ 同おな 双竜巻そうたつまき 呪のろ 輪わ 回転かいてん 地割じわ 地面じめん 地ち 大おお 巨大きょだい 牙きば 氷塊ひょうかい 大氷塊だいひょうかい 大火柱だいひばしら 大跳躍だいちょうやく 跳躍ちょうやく 天使てんし 天眼てんがん 威力いりょく 岩いわ 岩石がんせき 連弾れんだん 投な 盾たて 一発いっぱつ 重おも 重力じゅうりょく 重力球じゅうりょくきゅう 鳥とり 飛と 崩くず 嵐蛇らんじゃ 左下ひだりした 墓場はかば 骨ほね 帯電たいでん 当あ 勝利しょうり 経験値けいけんち 持も 旅立たびだ 朝あさ 雲くも 長なが 長押ながお 階段かいだん 星ほし 虚星群きょせいぐん 流星群りゅうせいぐん 最大さいだい 一撃いちげき 最強さいきょう 数かぞ 撃う 最後さいご 最終さいしゅう 最終章さいしゅうしょう 最終決戦さいしゅうけっせん 記録きろく 村むら 言い 言葉ことば 業火ごうか 次元じげん 氷こおり 氷山ひょうざん 氷晶ひょうしょう 氷槍ひょうそう 氷狼ひょうろう 鎧よろい 歩ある 海うみ 隕石いんせき 爆発ばくはつ 減へ 火山かざん 放射ほうしゃ 灼熱しゃくねつ 中なか 夢ゆめ 壁かべ 煮に 突進とっしん 王おう 画面がめん 止と 真しん 乱舞らんぶ 神鳴かみな 移動いどう 回避かいひ 稲妻いなずま 終お 終末しゅうまつ 終焉しゅうえん 絶対零度ぜったいれいど 聖せい 分身ぶんしん 渦うず 虚蜘蛛うつろぐも 討伐とうばつ 円えん 追尾ついび 虚弾きょだん 追跡ついせき 邪竜王じゃりゅうおう 邪竜じゃりゅう 邪霊じゃれい 召喚しょうかん 鉄てつ 闇やみ 結界けっかい 電撃弾でんげきだん 電磁砲でんじほう 鬼火おにび 聞き 夜よる 怒いか 拾ひろ 制覇せいは 第だい 話はな 秘密ひみつ 羽はね 祭壇さいだん 物語ものがたり 炎壁えんへき 波なみ 獣けもの 開始かいし 時とき 天てん 広ひろ 帰かえ 出で 吸す 塔とう';
 const RUBY2='足{あし}あと 走{はし}っ 出{で}る 竜{りゅう}の 体{からだ}の バトル中{ちゅう} 光{ひか}る 持{も}って 光{ひかり}の弾{たま} 名{な}は 見{み}つくし 番{ばん}だ 海{うみ}の 果{は}て 空{そら}の下{した} 生{う}まれ 出{だ}し 身代{みが}わり 呼{よ}び出{だ} 1話{わ} 2話{わ} 3話{わ} 4話{わ} 5話{わ} つぎの話{はなし} 中{ちゅう}ボス 体{からだ}が 戦{たたか}う 中{なか}に 中{なか}は 中{なか}を 中{なか}か 中{なか}で 1回{かい} 玉座{ぎょくざ}の間{ま} ゆっくりと開{ひら}い 生{い}き 地面{じめん}の下{した} 下{した}まで 下{さ}が 強敵{きょうてき}たち 失{うしな}っ 2体{たい} 8人{にん} 手{て}に入{い}れ 手{て}に入{はい} 入{はい} 光{ひか}っ 光{ひか}り 待{ま}ち時間{じかん} 上{あ}げ 上{あ}が 小{ちい} 守{まも}り神{がみ} 消{け}し 戦{たたか}い 戦{たたか}っ 空{あ}き 一年{いちねん} 生{い}き物{もの} 遊{あそ}び方{かた} 来{く}る 三日{みっか}三晩{みばん} 斬{ぎ}り 鉄{てつ}の体{からだ} 体{からだ}を 怒{おこ}っ お母{かあ}さん 見{み}た目{め} 聞{き}い 火{ひ}の玉{たま} 追{お}い風{かぜ} 落{お}ち着{つ} 数{かぞ}え 火{ひ}柱{ばしら} 弾{だん}';
 const RB=new Map(),KJ='\u4e00-\u9fff々';
 for(const w of RUBY1.split(' ')){const m=w.match(new RegExp('^(['+KJ+']+)(.+)$'));RB.set(m[1],[[m[1],m[2]]])}
@@ -244,7 +245,7 @@ const AURAS={gold:['黄金のオーラ',30000,['#ffd23f','#fff3b0'],'up'],sakura
 const LUMI_G=60000;
 // 前にあった「強化」は なくしたので、使ったお金を1回だけ返す
 let refund=0;{const s=save.shop||{},B={atk:3000,cd:4000,gauge:4000,coin:2500};for(const k in B){for(let i=0;i<(s[k]||0);i++)refund+=Math.round(B[k]*Math.pow(1.15,i)/100)*100;delete s[k]}if(refund){save.coins+=refund;keep()}}
-const open=k=>game.trial||(AB[sel].id==='copy'&&SK.includes(k))||save.lv>=UN[k],grow=()=>1+(save.lv-1)*.03;
+const open=k=>game.trial||(allSkill(AB[sel])&&SK.includes(k))||save.lv>=UN[k],grow=()=>1+(save.lv-1)*.03;
 // 新しく開放した技の「NEW」。ホームで選ぶか、バトルで使うと消える
 const newsOf=id=>((save.news=save.news||{})[id]=save.news[id]||[]),isNew=(id,k)=>!!(save.news&&save.news[id]&&save.news[id].includes(k));
 const seen=(id,k)=>{if(isNew(id,k)){save.news[id]=save.news[id].filter(q=>q!==k);keep()}};
@@ -253,7 +254,7 @@ function gainExp(k){
  if(game.trial||!EXP[k]||save.lv>=MAXLV)return;save.exp+=EXP[k];let up=false;
  while(save.lv<MAXLV&&save.exp>=need(save.lv)){save.exp-=need(save.lv);save.lv++;up=true;
   const a=P.me,n={wake:'「覚醒」',haste:'「高速の技」'};SK.forEach((q,i)=>n[q]=(q==='ult'?'必殺':'技'+(i+1))+'「'+a.list[q][0]+'」');
-  const got=Object.keys(n).find(q=>UN[q]===save.lv&&!(a.id==='copy'&&SK.includes(q)));if(got&&SK.includes(got)&&!isNew(a.id,got))newsOf(a.id).push(got);const free=got&&/^s\d/.test(got)&&!P.load.includes(got);if(free&&P.load.length<5)P.load.push(got);game.news=got?n[got]+'を開放！'+(free&&!P.load.includes(got)?'（ホームで選べるよ）':''):'';P.pow=grow();P.name='あなた Lv'+save.lv;if(save.lv===10||save.lv===20){dress(P,tierOf(P.me.id));game.news=(game.news?game.news+'　':'')+'見た目が進化した！'}}
+  const got=Object.keys(n).find(q=>UN[q]===save.lv&&!(allSkill(a)&&SK.includes(q)));if(got&&SK.includes(got)&&!isNew(a.id,got))newsOf(a.id).push(got);const free=got&&/^s\d/.test(got)&&!P.load.includes(got);if(free&&P.load.length<5)P.load.push(got);game.news=got?n[got]+'を開放！'+(free&&!P.load.includes(got)?'（ホームで選べるよ）':''):'';P.pow=grow();P.name='あなた Lv'+save.lv;if(save.lv===10||save.lv===20){dress(P,tierOf(P.me.id));game.news=(game.news?game.news+'　':'')+'見た目が進化した！'}}
  if(up){keep();say('レベル'+save.lv+'！',1300,game.news);snd.play('full');fx('cyl',{x:P.x,y:0,z:P.z,color:0x4fc3ff,s0:[1.2,.5,1.2],s1:[1.6,8,1.6],life:.9,op:.35});spark(P.x,.5,P.z,0x4fc3ff,24,{sp:2,up:8,g:0,r:1.2,size:1.5})}
 }
 
@@ -484,6 +485,8 @@ GEO.fist=bake(merge([[cyl(2.3,2.9,22,8),'#7b5636',[0,16,0]],[box(6.6,4.6,5.4),'#
 GEO.portal=shade(new THREE.PlaneGeometry(2,2),0);GEO.circle=shade(flat(new THREE.PlaneGeometry(2,2)),0);
 function paint(n,fn){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.translate(n/2,n/2);g.scale(n/2,n/2);g.strokeStyle=g.fillStyle='#fff';fn(g);return new THREE.CanvasTexture(c)}
 const ringAt=(g,r,w,a=1)=>{g.globalAlpha=a;g.lineWidth=w;g.beginPath();g.arc(0,0,r,0,TAU);g.stroke()};
+GEO.planet=(()=>{const g=ico(1,3).toNonIndexed(),q=g.attributes.position,n=q.count,c=new Float32Array(n*3);for(let i=0;i<n;i+=3){const y=(q.getY(i)+q.getY(i+1)+q.getY(i+2))/3,x=(q.getX(i)+q.getX(i+1)+q.getX(i+2))/3,z=(q.getZ(i)+q.getZ(i+1)+q.getZ(i+2))/3,b=.72+.28*Math.sin(y*11+Math.sin(x*3)*.7),l=.22+.78*clamp(x*.45+y*.6+z*.35+.45,0,1);for(let k=0;k<9;k++)c[i*3+k]=b*l}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g})();
+GEO.pring=(()=>{const g=new THREE.RingGeometry(1.35,2.25,48,3).toNonIndexed(),q=g.attributes.position,c=new Float32Array(q.count*3);for(let i=0;i<q.count;i++){const d=Math.hypot(q.getX(i),q.getY(i)),v=.35+.65*Math.abs(Math.sin(d*9));c[i*3]=c[i*3+1]=c[i*3+2]=v}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g})();
 GEO.lance2=shade(new THREE.OctahedronGeometry(1,0).toNonIndexed().scale(1,1,7),.55);GEO.lance=shade(cone(.17,1.7,5).rotateX(PI/2),.55);GEO.circleV=GEO.portal;GEO.glow=GEO.portal;GEO.flare=GEO.portal;GEO.slash=shade(flat(new THREE.RingGeometry(.62,1,18,1,-PI*.9,PI*.8)),0);
 const face=q=>q.m.quaternion.copy(cam.quaternion);
 GEO.it0=GEO.portal;GEO.it1=GEO.portal;GEO.it2=GEO.portal;
@@ -548,6 +551,7 @@ function makeFace(skin,eye,brow,w,h){const c=document.createElement('canvas');c.
 function model(ab){
  const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({vertexColors:true}),[suit,trim,hair,skin]=ab.look,M=(l,x,y,z)=>{const m=new THREE.Mesh(merge(l),mat);m.position.set(x,y,z);g.add(m);return m};
  const spikes={
+  cosmo:[[box(.78,.24,.76),hair,[0,.36,-.02]],[box(.72,.7,.16),hair,[0,.02,-.35]],...[0,1,2,3,4,5,6].map(i=>{const a=i/7*TAU;return[cone(.12,i%2?.5:.85,4),i%2?'#7ae9ff':trim,[Math.cos(a)*.34,.66,Math.sin(a)*.34],[Math.sin(a)*.55,0,-Math.cos(a)*.55]]}),[new THREE.TorusGeometry(.62,.045,4,28),'#ffe27a',[0,.62,0],[PI/2-.3,.25,0]],[ico(.12),'#7ae9ff',[.6,.72,.1]]],
   copy:[[box(.78,.24,.76),hair,[0,.36,-.02]],...['#ff5a1f','#5ff0b0','#6fdcff','#ffe332','#e09a3e','#fff2b0','#ff2d6f','#a797ff'].map((c,i)=>{const a=i/8*TAU;return[cone(.13,.72,4),c,[Math.cos(a)*.3,.68,Math.sin(a)*.3],[Math.sin(a)*.5,0,-Math.cos(a)*.5]]})],
   fire:[[cone(.2,.8),hair,[0,.72,0]],[cone(.17,.65),hair,[.24,.62,-.05],[0,0,-.5]],[cone(.17,.65),hair,[-.24,.62,-.05],[0,0,.5]],[cone(.17,.6),hair,[0,.6,-.28],[-.7,0,0]]],
   ice:[[box(.76,.22,.74),hair,[0,.36,-.03]],[box(.74,.7,.18),hair,[0,.02,-.33]],[cone(.09,.4,4),trim,[0,.6,.2]],[cone(.07,.3,4),trim,[.2,.55,.18],[0,0,-.3]],[cone(.07,.3,4),trim,[-.2,.55,.18],[0,0,.3]]],
@@ -558,7 +562,7 @@ function model(ab){
   sword:[[box(.78,.24,.76),hair,[0,.36,-.02]],[cone(.15,.5,4),hair,[.26,.5,.05],[.3,0,-.7]],[cone(.15,.5,4),hair,[-.2,.56,.05],[.3,0,.4]],[box(.72,.6,.16),hair,[0,.06,-.35]],[box(.8,.07,.8),trim,[0,.24,0]],...[-1,-.5,0,.5,1].map(i=>[cone(.07,.95,4),trim,[i*.85,.75-Math.abs(i)*.35,-.55],[0,0,-i*.8],[1,1,.4]])],
   void:[[box(.78,.24,.76),hair,[0,.36,-.02]],[cone(.13,.85,5),trim,[.34,.68,0],[0,0,-.55]],[cone(.13,.85,5),trim,[-.34,.68,0],[0,0,.55]],[box(.76,.8,.16),hair,[0,0,-.36]],[box(.72,.16,.06),hair,[0,.16,.36]]]
  }[ab.id];
- const eye=ab.id==='void'||ab.best?ab.color:'#15151c';
+ const eye=ab.id==='void'||ab.best||ab.id==='cosmo'?ab.color:'#15151c';
  const parts={
   body:M([[box(.82,.85,.46),suit],[box(.86,.14,.5),trim,[0,-.34,0]],[box(.3,.34,.06),trim,[0,.14,.24],[0,0,PI/4]],[box(.32,.2,.5),trim,[.44,.36,0]],[box(.32,.2,.5),trim,[-.44,.36,0]]],0,1.18,0),
   head:M([[box(.68,.62,.66),skin],[box(.1,.17,.04),eye,[.16,.02,.34]],[box(.1,.17,.04),eye,[-.16,.02,.34]],...spikes],0,1.98,0),
@@ -815,7 +819,7 @@ let film=null,themeAb=null,baseTheme=null,intro=null,koT=null,slow=0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,look=v=>$('cv').style.filter=v;
 const nightSky=ab=>{baseTheme=themeAb;setTheme(ab);for(const q in decors)decors[q].visible=false;moon.visible=false},backSky=()=>{if(baseTheme){const b=baseTheme;baseTheme=null;setTheme(b);moon.visible=true}};
 const ghosts=[];const clearGhosts=()=>{for(const o of ghosts){scene.remove(o.g,o.sh);o.g.children.forEach(m=>m.geometry.dispose());o.mat.dispose()}ghosts.length=0};
-function endFilm(){cpL.visible=cpR.visible=false;posts.visible=true;if(film)film.f.ab=film.f.me;clearGhosts();film=null;stage.visible=true;backSky();swords.visible=gates.visible=stars.visible=false;moon.visible=true;for(const k in decors)decors[k].visible=PLACE[k]===place;look('');document.body.classList.remove('film')}
+function endFilm(){cosHide();cpL.visible=cpR.visible=false;posts.visible=true;if(film)film.f.ab=film.f.me;clearGhosts();film=null;stage.visible=true;backSky();swords.visible=gates.visible=stars.visible=false;moon.visible=true;for(const k in decors)decors[k].visible=PLACE[k]===place;look('');document.body.classList.remove('film')}
 // 映像がきれいに見えるように、相手との間をあける
 /* ================= おもしろ要素 ================= */
 const FUN={fever:0,feverCd:0,just:0,dashAt:-9,items:[],itemT:12};
@@ -851,7 +855,7 @@ function dress(f,tier){
  if(!o.tier){const L=[];for(const q of[-1,1])for(let i=0;i<3;i++)L.push([cone(.1,.62-i*.1,4),C,[q*(.55+i*.13),1.78+.12*(2-i),-.05-i*.08],[-.25,0,q*(-.35-i*.35)]]);L.push([new THREE.TorusGeometry(.17,.045,4,6),C,[0,1.36,.27]],[ico(.1),'#ffffff',[0,1.36,.27]]);o.orn=add(L,0,0,0,1);o.orb=[0,1,2].map(i=>add([[ico(.15),i?C:'#ffffff',[0,0,0],[0,0,0],[.7,1.5,.7]]],0,1,0,1))}
  if(tier>1&&!o.ew)o.ew=[-1,1].map(q=>{const L=[];for(let i=0;i<6;i++){const a=1.15-i*.36,len=2.3-i*.2,cx=q*(.15+Math.cos(a)*len*.55),cy=Math.sin(a)*len*.55,col=i%2?'#ffffff':C;
    if(id==='sword')L.push([GEO.sword,i%2?'#e9ecf5':C,[cx,cy,0],[a-PI/2-PI/2,0,0],[1,1,1]]);
-   const rz=q*(a-PI/2);if(id!=='sword')L.push([id==='ice'||id==='light'?cone(.17,len,4):id==='earth'?ico(.34,0):id==='bolt'?box(.16,len,.1):cone(.24,len,3),id==='copy'?AB[i].color:id==='void'&&i%2?'#1a0b14':col,[cx,cy,-i*.02],[0,0,rz],id==='earth'?[.8,len*1.3,.6]:[1,1,.3]])}
+   const rz=q*(a-PI/2);if(id!=='sword')L.push([id==='ice'||id==='light'?cone(.17,len,4):id==='earth'?ico(.34,0):id==='bolt'?box(.16,len,.1):cone(.24,len,3),id==='copy'?AB[i].color:id==='cosmo'?['#ff7ae6','#ffffff','#7ae9ff'][i%3]:id==='void'&&i%2?'#1a0b14':col,[cx,cy,-i*.02],[0,0,rz],id==='earth'?[.8,len*1.3,.6]:[1,1,.3]])}
    if(id==='sword'){L.length=0;for(let i=0;i<6;i++){const a=1.15-i*.36,k=2-i*.12;L.push([box(.16,k*.95,.06),i%2?'#e9ecf5':C,[q*(.2+Math.cos(a)*k*.6),Math.sin(a)*k*.6,0],[0,0,q*(a-PI/2)]],[cone(.12,k*.3,4),'#ffffff',[q*(.2+Math.cos(a)*k*1.22),Math.sin(a)*k*1.22,0],[0,0,q*(a-PI/2)],[1,1,.4]],[box(.42,.07,.09),'#ffffff',[q*(.2+Math.cos(a)*k*.14),Math.sin(a)*k*.14,0],[0,0,q*(a-PI/2)]])}}
    return add(L,q*.2,1.45,-.42,1)});
  o.tier=tier;
@@ -884,6 +888,57 @@ const reps=(n,a,b,fn)=>Array.from({length:n},(_,i)=>[lerp(a,b,n>1?i/(n-1):0),typ
 const CPN=touch?300:900,CPG=touch?90:220,cpGeo=(()=>{const g=new THREE.OctahedronGeometry(1,0).toNonIndexed(),n=g.attributes.position.count,c=new Float32Array(n*3);for(let i=0;i<n;i++){const v=[1,.62,.86,.5][Math.floor(i/3)%4];c[i*3]=c[i*3+1]=c[i*3+2]=v}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g})();
 const cpL=new THREE.InstancedMesh(cpGeo,new THREE.MeshBasicMaterial({vertexColors:true,fog:false}),CPN),cpR=new THREE.InstancedMesh(GEO.portal,new THREE.MeshBasicMaterial({map:TEX.portal,opacity:.9,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}),CPG);
 {const q=new THREE.Color();for(const[m,n]of[[cpL,CPN],[cpR,CPG]]){for(let i=0;i<n;i++)m.setColorAt(i,q.set(['#ff5a1f','#5ff0b0','#6fdcff','#ffe332','#ff9a2e','#fff2b0','#ff2d6f','#a797ff'][i%8]).lerp(new THREE.Color(0xffffff),m===cpL&&i%5===0?.75:.12));m.frustumCulled=false;m.visible=false;scene.add(m)}}
+/* 星：宇宙へワープ → 惑星が並ぶ → 惑星が次々ぶつかる → 銀河 → 一点にちぢむ → ビッグバン → 新しい世界 */
+const cosPts=(n,size,fn)=>{const p=new Float32Array(n*3),k=new Float32Array(n*3),q=new THREE.Color(),w=new THREE.Color(0xffffff);for(let i=0;i<n;i++){const[x,y,z,col,l]=fn(i/n,i);p.set([x,y,z],i*3);q.set(col).lerp(w,l||0);k.set([q.r,q.g,q.b],i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(k,3));const m=new THREE.Points(g,new THREE.PointsMaterial({size,map:TEX.glow,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));m.frustumCulled=false;m.visible=false;scene.add(m);return m};
+const COS={n:touch?.4:1},GAL=['#fff3c4','#ffd27a','#ff9ad8','#ff7ae6','#b78cff','#6f9bff','#7ae9ff'];
+COS.arms=[0,1].map(j=>cosPts(Math.round(3800*COS.n),touch?1.5:1.15,u=>{const q=Math.pow(R(),.75),arm=Math.floor(R()*4)/4*TAU,rr=2+q*38,sp=(1-q)*.35+.16,a=arm+j*.4+rr*.13+(R()+R()-1)*sp*2.4;return[Math.cos(a)*rr,(R()+R()-1)*(1-q)*3.2,Math.sin(a)*rr,GAL[Math.min(6,Math.floor(q*6.4+R()*.9))],R()<.12?.8:.15]}));
+COS.core=cosPts(Math.round(900*COS.n),touch?2.6:2.1,()=>{const q=Math.pow(R(),1.6)*6,a=R()*TAU,b=(R()+R()-1);return[Math.cos(a)*q,b*2.6*(1-q/7),Math.sin(a)*q,R()<.5?'#fff3c4':'#ffd27a',.4]});
+COS.bang=[0,1,2].map(j=>cosPts(Math.round(1700*COS.n),[2.2,1.6,3][j],()=>{const y=R()*2-1,a=R()*TAU,s=Math.sqrt(1-y*y),q=.55+.45*Math.pow(R(),.4);return[Math.cos(a)*s*q,y*q,Math.sin(a)*s*q,[GAL[(j*2+Math.floor(R()*3))%7],'#ffffff'][R()<.12?1:0],.1]}));
+COS.sky=cosPts(Math.round(1500*COS.n),1.6,()=>{const y=R()*2-1,a=R()*TAU,s=Math.sqrt(1-y*y),d=rnd(95,150);return[Math.cos(a)*s*d,y*d,Math.sin(a)*s*d,['#ffffff','#ffc9f4','#a9e8ff','#ffe9a0'][Math.floor(R()*4)],.3]});
+COS.warp=(()=>{const n=touch?160:420,p=new Float32Array(n*6),k=new Float32Array(n*6),q=new THREE.Color();for(let i=0;i<n;i++){const a=R()*TAU,d=rnd(3,24),x=Math.cos(a)*d,y=Math.sin(a)*d,z=rnd(-60,60),L=rnd(4,14);p.set([x,y,z,x,y,z+L],i*6);q.set(['#ffffff','#ff9ae8','#8feaff','#ffe9a0'][i%4]);k.set([q.r,q.g,q.b,0,0,0],i*6)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(k,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));m.frustumCulled=false;m.visible=false;scene.add(m);return m})();
+function cosHide(){for(const m of[...COS.arms,COS.core,...COS.bang,COS.sky,COS.warp])m.visible=false}
+function cosmoFilm(c){
+ const{f,W,d,mk,put}=c,T={warp:.85,sys:2.05,dive:3.55,gal:6.05,fall:7.95,dot:8.6,bang:9.35,fin:10.75},PC=[['#ff8a4a',1.7,1],['#6fc8ff',1.2],['#ffd27a',2.6,1],['#7af0c0',1],['#ff7ae6',2.1,1],['#b78cff',1.5],['#ff5a6a',1.3],['#fff0c0',3.1,1]],PL=[];let sun=[],dot=[];const hv=new THREE.Vector3(),hand=()=>{const a=f.o.aL.rotation.x<f.o.aR.rotation.x?f.o.aL:f.o.aR;f.o.g.updateMatrixWorld(true);return a.localToWorld(hv.set(0,-1.05,.05))};
+ const space=()=>{stage.visible=false;COS.sky.visible=true;f.o.sh.visible=false},home=()=>{stage.visible=true;f.o.sh.visible=true;cosHide()},FX=f.x,FZ=f.z;
+ const orb=(i,t)=>{const a=i/8*TAU+.4+(t-T.sys)*(.42-i*.02),q=9+i*1.75;return[Math.cos(a)*q-d*.25,Math.sin(a)*q,7+Math.sin(a+i)*2.6]};
+ return{D:12.9,fin:T.fin,pose:'up',skip(){home();backSky()},
+  cuts:[[0,q=>[-d+3.4-q*.6,.9-q*.5,2.2+q*.2],()=>[-d,0,2.2]],
+   [T.warp,q=>[-d-6.5-q*.8,0,2.6],()=>[0,0,3.4]],
+   [T.sys,q=>[-d*.25-31+q*4,-13+q*7,17-q*2],()=>[-d*.25,0,6]],
+   [T.dive,q=>[13-q*1.4,-11+q*1.2,4],()=>[-1,0,3.4]],
+   [T.dive+1.25,q=>[-11+q*2,8,1.5],()=>[0,0,4]],
+   [T.gal,q=>[-46+q*7,-8+q*5,33-q*6],()=>[0,0,-2]],
+   [T.gal+1.15,q=>[-26,20-q*8,5+q*1.5],()=>[-6,0,0]],
+   [T.fall,q=>[-d+7-q*3.5,2.2,2.4],()=>[-d,0,2.9]],
+   [T.dot,q=>[-d+3.3-q*.5,-1.1,2.9],()=>[-d,0,3.1]],
+   [T.bang,q=>[-34-q*26,-16-q*6,13+q*9],()=>[-4,0,5]],
+   [T.fin,()=>[-25,10,7],()=>[0,0,6]]],
+  ev:[[0,()=>{nightSky(f.ab);posts.visible=false;darkTo=.7;stars.visible=true;snd.play('power');for(let i=0;i<9;i++)mk('glow',-d,0,2,{color:[0xff7ae6,0x7ae9ff,0xffe27a][i%3],s0:.1,s1:.6,gr:.4,life:.95,upd:m=>{face(m);const a=i/9*TAU+m.t*7,q=2.4*(1-m.t*.9)+.2,p=W(-d+Math.cos(a)*q,Math.sin(a)*q,2+i*.12);m.m.position.set(p.x,p.y,p.z)}})}],
+   [T.warp,()=>{flash(.8);snd.play('mega');snd.play('gate');shake(.5);space();darkTo=.97;dark=.97;COS.warp.visible=true;film.ps='point'}],...reps(5,T.warp+.1,T.sys-.15,()=>{snd.play('wind');shake(.25)}),
+   [T.sys,()=>{flash(.5);COS.warp.visible=false;film.ps='up';snd.play('power');snd.play('gather');
+     sun=[mk('ball',-d*.25,0,7,{color:0xfff3c4,solid:1,s0:2.6}),mk('glow',-d*.25,0,7,{color:0xffb347,s0:9,s1:11,op:.8,upd:face})];
+     PC.forEach(([col,s,ring],i)=>{const m=mk('planet',0,0,0,{color:col,solid:1,s0:.1});m.m.material.fog=false;const g=ring?mk('pring',0,0,0,{color:col,solid:1,op:.9,s0:.1}):null;if(g)g.m.material.fog=false;PL.push({m,g,s,i,col,go:T.dive+i*.29,hit:0})});
+     for(let i=0;i<8;i++){const q=9+i*1.75,p=W(-d*.25,0,7),m=mk('ring',-d*.25,0,7,{color:0x8f9cff,s0:q,op:.13});}}],...reps(4,T.sys+.1,T.dive-.2,()=>snd.play('ui')),
+   [T.dive-.12,()=>{film.ps='point';snd.play('count');flash(.25)}],
+   ...reps(8,T.dive+.36,T.dive+.36+.29*7,i=>{const p=W(0,0,1),col=PC[i][0];snd.play('boom');snd.play(['hit','rock','crit'][i%3]);shake(.7);flash(.16);fx('ball',{x:p.x,y:2,z:p.z,color:0xffffff,s0:.6,s1:3.6+PC[i][1],life:.32,op:.9});fx('ball',{x:p.x,y:2,z:p.z,color:col,s0:1,s1:5+PC[i][1]*1.6,life:.55,op:.55});fx('torus',{x:p.x,y:2,z:p.z,rx:i*.9,ry:i*1.7,color:col,s0:1,s1:9+PC[i][1]*2,life:.55});spark(p.x,2,p.z,col,30,{sp:19,g:0,size:2.6,life:.9});for(let k=0;k<(touch?3:7);k++){const a=R()*TAU,v=rnd(7,18),u=rnd(-6,12);fx('rock',{x:p.x,y:2,z:p.z,color:col,solid:1,s0:rnd(.3,.9),life:1.1,op:1,hold:1,upd:m=>{m.m.position.set(p.x+Math.cos(a)*v*m.t,2+u*m.t,p.z+Math.sin(a)*v*m.t);m.m.rotation.x+=.15}})}}),
+   [T.gal,()=>{flash(.75);snd.play('gate');snd.play('gather');sun.forEach(q=>q.dead=true);for(const q of PL){q.m.dead=true;if(q.g)q.g.dead=true}fxs.forEach(q=>{if(q.film===f)q.dead=true});for(const m of[...COS.arms,COS.core])m.visible=true;film.ps='up'}],[T.gal+1.15,()=>{snd.play('wind');shake(.3)}],
+   [T.fall,()=>{snd.play('hole');snd.play('gather');shake(.5);film.ps='one';dot=[mk('glow',-d+.35,-.3,3.5,{color:0xffffff,s0:.2,upd:face}),mk('ball',-d+.35,-.3,3.5,{color:0xffffff,solid:1,s0:.05})]}],
+   [T.dot,()=>{for(const m of[...COS.arms,COS.core])m.visible=false;COS.sky.visible=false;stars.visible=false;snd.duck(.01,.6);if(!calm)look('grayscale(1) contrast(1.3)')}],[T.dot+.4,()=>snd.play('count')],
+   [T.bang,()=>{look('');flash(1);dot.forEach(q=>q.dead=true);snd.duck(1,1.4);snd.play('mega');snd.play('thunder');snd.play('boom');later(.22,()=>snd.play('boom'));later(.5,()=>snd.play('mega'));shake(1.4);film.ps='up';COS.sky.visible=true;for(const m of COS.bang)m.visible=true;
+     const p=W(-4,0,5);fx('ball',{...p,color:0xffffff,s0:1,s1:17,life:.7,op:.9});fx('ball',{...p,color:0xff7ae6,s0:1,s1:30,life:1.3,op:.35});fx('ball',{...p,color:0x7ae9ff,s0:1,s1:42,life:1.5,op:.2});GAL.forEach((col,i)=>later(i*.07,()=>fx('torus',{...p,rx:i*.8+.4,ry:i*1.3,color:col,s0:1,s1:50-i*4,life:1.3})));fx('flare',{...p,color:0xffffff,s0:6,s1:70,life:.9,op:1,upd:face})}],...reps(6,T.bang+.15,T.fin-.2,()=>shake(.6)),
+   [T.fin,()=>{home();posts.visible=true;for(const q of foes(f))q.freeze=0;const p=W(0,0,0);flash(1);snd.play('mega');snd.play('win');shake(1.3);hitstop=.16;c.boom(16,14400,{exact:1,huge:1,kb:18,lift:12});
+     fx('cyl',{x:p.x,y:0,z:p.z,color:0xffffff,s0:[5,70,5],s1:[.4,80,.4],life:1.2,op:.75});GAL.forEach((col,i)=>{const a=i/7*TAU;fx('ring',{x:p.x,y:.3+i*.5,z:p.z,color:col,s0:1,s1:36-i*3,life:.8+i*.13});later(.08+i*.08,()=>{const x=p.x+Math.cos(a)*9,z=p.z+Math.sin(a)*9;fx('cyl',{x,y:0,z,color:col,s0:[2.4,2,2.4],s1:[.6,48,.6],life:1.2,op:.75});fx('flare',{x,y:4,z,color:col,s0:1,s1:13,life:.35,op:1,upd:face});shake(.4)});spark(p.x,3,p.z,col,20,{sp:30,size:2.8,life:1.7})});
+     for(let i=0;i<(touch?16:40);i++)later(i*.035,()=>{const a=R()*TAU,q=rnd(2,20);fx('lance',{x:p.x+Math.cos(a)*q,y:20,z:p.z+Math.sin(a)*q,rx:PI/2,color:GAL[i%7],solid:1,s0:1.4,life:.9,op:1,upd:m=>m.m.position.y=Math.max(.8,20-m.t*30)})})}]],
+  dmg:reps(8,T.dive+.36,T.dive+.36+.29*7,700),
+  tick(t,dt){
+   f.x=FX;f.z=FZ;f.vy=0;f.y=t<T.fin?ez(seg(t,.1,.9))*1.1+Math.sin(t*2.4)*.1:Math.max(0,1.1-(t-T.fin)*2.4);
+   const base=W(0,0,0);if(t<T.fin)COS.sky.position.set(base.x,0,base.z),COS.sky.rotation.y=t*.02;
+   if(COS.warp.visible){const q=(t-T.warp)*95%60;COS.warp.position.set(base.x-Math.sin(c.yaw)*q,3,base.z-Math.cos(c.yaw)*q);COS.warp.rotation.y=c.yaw}
+   for(const q of PL){if(q.m.dead)continue;q.m.man=1;const g=ez(seg(t,T.sys+q.i*.05,T.sys+.45+q.i*.05)),o=orb(q.i,Math.min(t,q.go)),k=Math.pow(seg(t,q.go,q.go+.36),2),F=lerp(o[0],0,k),S=lerp(o[1],0,k),y=lerp(o[2],2,k),s=q.s*g*(k>=1?0:1)+.001;put(q.m,F,S,y);q.m.m.scale.setScalar(s);q.m.m.rotation.set(.3,t*(1.2+q.i*.1),.2);if(q.g){q.g.man=1;put(q.g,F,S,y);q.g.m.scale.setScalar(s);q.g.m.rotation.set(PI/2-.45,.3+q.i*.2,0)}if(k>0&&k<1){const p=W(F,S,y);spark(p.x,p.y,p.z,q.col,4,{sp:2,g:0,size:2.6,r:q.s*.6,life:.4})}}
+   if(COS.core.visible){const q=ez(seg(t,T.gal-.05,T.gal+.6)),e=Math.pow(seg(t,T.fall,T.dot-.05),1.6),a=W(0,0,-7),b=hand(),s=lerp(.55+.45*q,.004,e);[...COS.arms,COS.core].forEach((m,i)=>{m.position.set(lerp(a.x,b.x,e),lerp(a.y,b.y,e),lerp(a.z,b.z,e));m.scale.setScalar(s);m.rotation.set(.1,-(t*[.5,.62,1.1][i]+e*e*9),0)});if(e>0)for(let i=0;i<3;i++){const an=R()*TAU,r=rnd(1,4)*(1-e)+.3,p={x:b.x+Math.cos(an)*r,y:b.y+rnd(-1,1)*(1-e),z:b.z+Math.sin(an)*r};spark(p.x,p.y,p.z,GAL[Math.floor(R()*7)],1,{sp:.5,g:0,size:.8,life:.25})}}
+   if(dot.length&&t<T.bang){const k=t<T.dot?.25+seg(t,T.fall,T.dot)*1.3:.32+Math.sin(t*50)*.05;const h=hand();dot.forEach((m,i)=>{m.man=1;m.m.position.copy(h);m.m.scale.setScalar(i?k*.24:k*3.2)})}
+   if(COS.bang[0].visible){const p=W(-4,0,5);COS.bang.forEach((m,i)=>{const u=t-T.bang;m.position.set(p.x,p.y,p.z);m.scale.setScalar((1-Math.exp(-u*(3.4-i*.7)))*[34,52,20][i]+.1);m.rotation.y=u*(.25-i*.12);m.rotation.x=i*.6})}
+  }}}
 function copyFilm(c){
  const{f,W,d,mk,put}=c,T={gate:1.5,shoot:3.05,stop:5.3,gather:5.95,giant:7.2,up:8.35,fall:9.35,hit:9.85},H=[],L=[];let av=null,big=[],halo=[],back=[];const GF=-d-13,GH=15.5;
  for(let i=0;i<CPG;i++){const a=i*2.39996,k=i/CPG,r=15+(1-k)*9,y=4+k*20;H.push({F:Math.cos(a)*r,R:Math.sin(a)*r,y,at:T.gate+(1-k)*1.1+R()*.25,s:rnd(1,1.9)})}
@@ -1035,6 +1090,7 @@ const MOVIE={
    tick(t){if(t<6.35){c.lift(ez(seg(t,2,3.8))*5);if(!(t>=3.95&&t<5.45)){const[F,Rt,y,r]=st(t);H.forEach((m,i)=>{put(m,F,Rt,y);m.man=1;const k=i===0?r:i===1?r*1.05:i===2?r*1.18:i===3?r*1.05:r*3;m.m.scale.set(k,k,k);if(i===1||i===2||i===4)face(m)});if(t>1.2)for(let i=0;i<2&&pl.length<PN;i++){const a=R()*TAU,q=rnd(5,14),p=W(F,Rt,y);pl.push({x:p.x+Math.cos(a)*q,y:rnd(.2,12),z:p.z+Math.sin(a)*q,to:p,t:.9,T:.9,s:rnd(.8,2),c:R()<.3?0xffffff:C})}}
      else{const o=ez(seg(t,4.15,4.5))*(1-ez(seg(t,5.2,5.42)))+.02,lx=Math.sin(t*3)*.35;const S=(i,a,b,c2)=>eye[i]&&(eye[i].man=1,eye[i].m.scale.set(a,b,c2));S(1,10.5,5.6*o,1);S(2,3.9,Math.min(3.9,5.6*o),.9);S(3,.85,Math.min(3.5,5.3*o),.8);if(eye[2])put(eye[2],8.2,lx*2,HY);if(eye[3])put(eye[3],7.5,lx*2.3,HY)}}}}}
 };
+MOVIE.cosmo=c=>cosmoFilm(c);
 const mineOf=c=>fxs.filter(q=>q.life>=1&&q.t>0&&!q.dead&&q.hold&&q.op>0&&q.film===c.f);
 function thousandSwords(f){
  makeRoom(f);
@@ -1162,7 +1218,7 @@ const AB=[
   s2:f=>{const t=f.target;spark(f.x,1,f.z,f.ab.color,18,{sp:5});if(t&&!t.dead){const a=t.yaw;f.x=t.x-Math.sin(a)*2;f.z=t.z-Math.cos(a)*2;f.y=t.y;aim(f)}f.inv=.4;f.cast=.45;snd.play('dark');
    later(.14,()=>{snd.play('crit');for(const rz of[.6,-.6])fx('orb',{x:f.x+Math.sin(f.yaw)*2,y:f.y+1.3,z:f.z+Math.cos(f.yaw)*2,ry:f.yaw,rz,color:rz>0?0xffffff:f.ab.color,s0:[.3,.1,.1],s1:[5.5,.12,.4],life:.3,op:1});area(f,f.x+Math.sin(f.yaw)*2,f.z+Math.cos(f.yaw)*2,2.8,1500,{kb:10,h:f.y+4})})},
   ult:blackHole},
- {id:'sword',price:45000,m3:['大星剣',2400],s3:f=>{aim(f);f.cast=.5;snd.play('gate');const s=spot(f);fx('portal',{x:s.x,y:13,z:s.z,rx:PI/2,color:f.ab.color,s0:.5,s1:4,life:1.1,hold:1});fx('sword',{x:s.x,y:13,z:s.z,rx:PI/2,rz:f.yaw,color:0xb3a4ff,solid:1,s0:.5,s1:6,life:1.5,op:1,hold:1,upd:q=>q.m.position.y=q.t<.5?13:lerp(13,3.8,clamp((q.t-.5)/.2,0,1))});strike(f,s.x,s.z,{r:4.6,delay:.7,kind:'boom',dmg:2400,h:8,fx:{kb:9,lift:9}})},ch:'剣',name:'星剣',full:'星剣の能力',best:1,color:'#a797ff',desc:'最強の能力。星の紋章から数えきれない光の剣を撃ち、最後は巨大な星の剣で5000ダメージ！',look:['#1b1d46','#a797ff','#eef0ff','#f3cfb3'],sky:['#050716','#232c5c','#0b0e22','#8a8fae'],
+ {id:'sword',price:45000,m3:['大星剣',2400],s3:f=>{aim(f);f.cast=.5;snd.play('gate');const s=spot(f);fx('portal',{x:s.x,y:13,z:s.z,rx:PI/2,color:f.ab.color,s0:.5,s1:4,life:1.1,hold:1});fx('sword',{x:s.x,y:13,z:s.z,rx:PI/2,rz:f.yaw,color:0xb3a4ff,solid:1,s0:.5,s1:6,life:1.5,op:1,hold:1,upd:q=>q.m.position.y=q.t<.5?13:lerp(13,3.8,clamp((q.t-.5)/.2,0,1))});strike(f,s.x,s.z,{r:4.6,delay:.7,kind:'boom',dmg:2400,h:8,fx:{kb:9,lift:9}})},ch:'剣',name:'星剣',full:'星剣の能力',best:1,color:'#a797ff',desc:'星の紋章から数えきれない光の剣を撃ち、最後は巨大な星の剣で5000ダメージ！',look:['#1b1d46','#a797ff','#eef0ff','#f3cfb3'],sky:['#050716','#232c5c','#0b0e22','#8a8fae'],
   moves:[['星剣 ×3',140],['剣の雨',1700],['回転剣陣',1500],['星剣・天のひとふり',9999]],
   atk:f=>{shoot(f,{n:3,spread:.11,sp:32,dmg:140,r:.34,sc:1.25,kind:'sword',solid:1,color:'#cfc6ff',se:'blade',home:1.6,kb:1});for(const i of[-1,0,1])fx('portal',{x:f.x+Math.cos(f.yaw)*i*.95+Math.sin(f.yaw)*.6,y:f.y+1.5+(i?0:.75),z:f.z-Math.sin(f.yaw)*i*.95+Math.cos(f.yaw)*.6,ry:f.yaw,color:f.ab.color,s0:.2,s1:.75,life:.3})},
   s1:f=>{aim(f);f.cast=.5;snd.play('gate');const s=spot(f);let n=0;field(f,s.x,s.z,{dur:1.7,r:3.6,every:.17,dmg:170,chase:2.5,fx:{slow:.4},vis:(x,z)=>[fx('circle',{x,y:10,z,color:f.ab.color,s0:1,s1:5,life:2,spin:1.5,hold:1}),fx('ring',{x,y:.14,z,color:f.ab.color,s0:3.8,life:2,hold:1})],
@@ -1170,11 +1226,20 @@ const AB=[
   s2:f=>{snd.play('gate');f.cast=.3;let t=3,k=0;for(let i=0;i<8;i++)fx('sword',{color:'#cfc6ff',solid:1,s0:.3,s1:1.7,life:3,op:1,hold:1,upd:q=>{const a=i/8*TAU+time*7;q.m.position.set(f.x+Math.sin(a)*2.5,f.y+1.2,f.z+Math.cos(a)*2.5);q.m.rotation.y=a+1.1}});
    zones.push({upd(dt){t-=dt;k-=dt;if(f.dead)return false;if(k<=0){k=.25;snd.play('blade');area(f,f.x,f.z,3.4,125,{tick:1,kb:2,h:f.y+3})}return t>0}})},
   ult:thousandSwords},
+ {id:'cosmo',ch:'星',name:'星',full:'星の能力',secret:1,price:2e9,color:'#ff7ae6',desc:'コピーをこえる、宇宙の力。流星や惑星をあやつり、必殺技でビッグバンを起こす！',look:['#14123a','#ff7ae6','#f4f0ff','#f3cfb3'],sky:['#05041a','#4a2a7a','#0a0a26','#6a66a8'],
+  moves:[['流れ星 ×2',420],['流星群',3000],['衛星リング',4000],['ビッグバン',20000]],m3:['重力の波',3000],
+  atk:f=>shoot(f,{n:2,spread:.14,sp:34,dmg:230,r:.45,sc:1.5,kind:'lance',solid:1,color:(f.cn=((f.cn||0)+1)%3)?f.cn>1?'#7ae9ff':'#ff7ae6':'#ffe27a',home:3,boom:1.5,se:'zap'}),
+  s1:f=>{aim(f);f.cast=.4;snd.play('gate');for(let i=0;i<9;i++)later(.1+i*.13,()=>{if(f.dead)return;const s=spot(f),a=i*2.4,q=i%3?rnd(1,3.6):0;strike(f,s.x+Math.cos(a)*q,s.z+Math.sin(a)*q,{r:2.3,delay:.45,kind:'meteor',color:['#ff7ae6','#7ae9ff','#ffe27a'][i%3],dmg:520,h:7})})},
+  s2:f=>{orbit(f,{kind:'ball',solid:1,color:0x7ae9ff,sc:.5,n:6,dmg:210,dur:5,r:2.6,sp:5,se:'gate'});orbit(f,{kind:'ball',solid:1,color:0xffe27a,sc:.32,n:5,dmg:150,dur:5,r:4.1,sp:-4,se:'power'})},
+  s3:f=>{aim(f);const s=spot(f);f.cast=.4;snd.play('hole');fx('ball',{x:s.x,y:2,z:s.z,color:0x000000,solid:1,s0:.1,s1:1.6,gr:.4,life:.9,order:3});for(let i=0;i<3;i++)fx('torus',{x:s.x,y:2,z:s.z,rx:i,ry:i*1.3,color:i%2?0x7ae9ff:0xff7ae6,s0:5,s1:.6,life:.85});later(.9,()=>{if(f.dead)return;snd.play('mega');shake(.6);strike(f,s.x,s.z,{r:6,delay:.05,kind:'boom',dmg:3000,h:9,fx:{kb:12,lift:10}});for(let i=0;i<4;i++)fx('ring',{x:s.x,y:.3+i*.5,z:s.z,color:[0xff7ae6,0xffffff,0x7ae9ff,0xffe27a][i],s0:1,s1:13-i*2,life:.6+i*.08})})},
+  ult:movie},
  {id:'copy',ch:'写',name:'コピー',full:'コピー能力',secret:1,price:1e9,color:'#b6ff3c',desc:'すべての能力を集めた者だけの力。英雄を身代わりに呼び出して戦ってもらう。そのあいだ、自分も自由に動ける！',look:['#20242c','#b6ff3c','#f7fbff','#f3cfb3'],sky:['#0a0f1c','#3b5f6e','#141c26','#b3bfb4'],
   moves:[['コピー弾',300],['',0],['',0],['オールクラッシュ',14000]],m3:['',0],
   atk:f=>{const a=AB[f.cn=((f.cn||0)+1)%8];shoot(f,{sp:31,dmg:300,r:.45,home:2,boom:1.3,color:a.color,se:['fire','wind','ice','zap','rock','laser','dark','blade'][f.cn]})}}
 ];
 AB.sort((a,b)=>a.price-b.price); // 強い能力ほど高い
+AB[9].price=200000; // 星の能力のねだん（コピーを手に入れると買える）
+const allSkill=a=>a.id==='copy'||a.id==='cosmo';
 /* 技4〜技8（[名前, 強さの目安, 動き]） */
 const MORE={
  fire:[['火炎放射',1600,f=>barrage(f,12,.07,{sp:20,dmg:140,r:.75,sc:.7,life:.65,aim:.13,se:'fire',kb:1,fx:{burn:2}})],
@@ -1215,7 +1280,7 @@ const MORE={
  sword:[['星剣みだれ斬り',2000,f=>barrage(f,5,.12,{sp:33,dmg:400,r:1.5,sc:1.9,kind:'slash',se:'slash',pierce:1,aim:.12})],
   ['剣の要塞','ガード',f=>{guard(f,5);orbit(f,{kind:'sword',solid:1,color:'#cfc6ff',sc:1.6,n:10,dmg:80,dur:5,se:'blade'})}],
   ['剣の番人',2100,f=>summon(f,{n:4,dmg:145,gap:.28,body:'sword',kind:'sword',solid:1,color:'#cfc6ff',sc:1.2,sp:34,se:'blade'})],
-  ['王の力','攻撃1.35倍',f=>power(f,10)],
+  ['剣のいのり','攻撃1.35倍',f=>power(f,10)],
   ['星剣連射',3600,f=>barrage(f,14,.09,{n:2,spread:.16,sp:38,dmg:145,r:.4,sc:1.5,kind:'sword',solid:1,color:'#cfc6ff',aim:.08,home:1.5,se:'blade',kb:.6})]]
 };
 // 最後のボスだけの魔法（剣は使わない）
@@ -1231,16 +1296,21 @@ MORE.chaos=[['邪炎のうず',1500,f=>{const s=spot(f);field(f,s.x,s.z,{dur:3,r
  ['邪霊召喚',1500,f=>summon(f,{n:3,dmg:120,gap:.45,se:'dark',color:0x7dff5a})],
  ['魔王の怒り','攻撃1.35倍',f=>power(f,8)],
  ['呪いの輪',2400,f=>{aim(f);const s=spot(f);ringOf(f,s.x,s.z,9,5.4,.05,{r:2,delay:.5,kind:'pillar',dmg:600,h:8});later(.9,()=>{const t=spot(f);strike(f,t.x,t.z,{r:4.2,delay:.6,kind:'boom',dmg:1800,h:6,fx:{kb:9}})})}]];
+MORE.cosmo=[['彗星アタック',4800,f=>dashHit(f,4800,{kb:12,lift:8,se:'mega'})],
+ ['銀河のうず',3400,f=>{f.cast=.4;const s=spot(f);snd.play('gather');field(f,s.x,s.z,{dur:3.4,r:4.6,every:.2,dmg:200,chase:4.5,h:9,vis:(x,z)=>[fx('circle',{x,y:.2,z,color:0xff7ae6,s0:1,s1:5.4,life:3.4,spin:5,hold:1}),fx('circle',{x,y:.5,z,color:0x7ae9ff,s0:1,s1:3.4,life:3.4,spin:-7,hold:1}),...tornado(x,z,4.2,7,'#b78cff',3.4)],each:(x,z)=>{for(let i=0;i<2;i++){const a=R()*TAU,q=rnd(1,4.5);spark(x+Math.cos(a)*q,rnd(.3,4),z+Math.sin(a)*q,[0xff7ae6,0x7ae9ff,0xffe27a][i%3],1,{sp:3,g:0,size:1.8})}}})}],
+ ['星座の守り','ガード',f=>{guard(f,6);orbit(f,{kind:'lance',solid:1,color:'#ffe27a',sc:1.3,n:8,dmg:120,dur:6,se:'gate'})}],
+ ['宇宙の力','攻撃1.35倍',f=>power(f,14)],
+ ['超新星',5200,f=>{aim(f);f.cast=.5;const s=spot(f);snd.play('charge');fx('ball',{x:s.x,y:9,z:s.z,color:0xfff4d0,solid:1,s0:.2,s1:3,life:1,gr:.9});fx('glow',{x:s.x,y:9,z:s.z,color:0xff7ae6,s0:1,s1:10,life:1,op:.8,upd:face});strike(f,s.x,s.z,{r:7,delay:1,kind:'meteor',size:3.4,color:'#fff0b8',dmg:5200,h:10,fx:{kb:14,lift:11}});later(1,()=>{for(let i=0;i<8;i++){const a=i/8*TAU;fx('cyl',{x:s.x+Math.cos(a)*6,y:0,z:s.z+Math.sin(a)*6,color:[0xff7ae6,0x7ae9ff,0xffe27a][i%3],s0:[1,1,1],s1:[.5,18,.5],life:.7,op:.7})}flash(.4)})}]];
 MORE.copy=[1,2,3,4,5].map(()=>['',0,()=>{}]);
 for(const a of [...AB,BOSS]){a.list={atk:a.moves[0],s1:a.moves[1],s2:a.moves[2],s3:a.m3,ult:a.moves[3]};MORE[a.id].forEach((m,i)=>{a.list['s'+(i+4)]=m;a['s'+(i+4)]=m[2]})}
 { // コピー能力：技1〜8が、8つの能力の必殺技そのもの
- const cp=AB.find(a=>a.id==='copy');AB.filter(a=>a!==cp).sort((a,b)=>a.price-b.price).forEach((a,i)=>{const k='s'+(i+1);cp.list[k]=[a.moves[3][0],a.moves[3][1]];cp[k]=f=>callHero(f,a)});
+ const cp=AB.find(a=>a.id==='copy');AB.filter(a=>a!==cp&&a.id!=='cosmo').sort((a,b)=>a.price-b.price).forEach((a,i)=>{const k='s'+(i+1);cp.list[k]=[a.moves[3][0],a.moves[3][1]];cp[k]=f=>callHero(f,a)});
 }
 
 function tornado(x,z,r,h,c,life){return[0,1].map(i=>fx('funnel',{x,y:0,z,color:c,s0:[r*(1-i*.35),h,r*(1-i*.35)],life,op:.38,hold:1,spin:i?-13:10}))}
 
 /* 技を出す */
-const CDS={atk:{fire:.42,ice:.42,bolt:.27,wind:.42,earth:.62,light:.3,void:.4,sword:.4,chaos:.45,copy:.34},s1:5,s2:7,s3:8,s4:7,s5:9,s6:12,s7:14,s8:15,dash:1.1};
+const CDS={atk:{fire:.42,ice:.42,bolt:.27,wind:.42,earth:.62,light:.3,void:.4,sword:.4,chaos:.45,copy:.34,cosmo:.3},s1:5,s2:7,s3:8,s4:7,s5:9,s6:12,s7:14,s8:15,dash:1.1};
 const cdMax=(f,k)=>k==='atk'?CDS.atk[f.me.id]*(f.isP&&FUN.fever>0?.5:1):f.me.id==='copy'&&k!=='dash'?40:CDS[k];
 function use(f,k){
  if(f.dead||f.freeze>0||f.root>0||mode!=='fight'||cine)return;
@@ -1453,15 +1523,15 @@ const eight=()=>AB.slice(0,8).filter(owned).length;
 function showMenu(){
  if(SC.on){SC.done=null;endScene()}
  let gift=false;if(eight()===8&&!save.owned.includes('copy')){save.owned.push('copy');save.chars.copy={lv:1,exp:0};newsOf('copy').push('ult',...SK.slice(0,8));keep();sel=8;store.set('sel',8);gift=true}
- if(sel===8&&!owned(AB[8]))sel=0;
+ if(sel>=8&&!owned(AB[8]))sel=0;
  mode='menu';$('vig').className='';game.trial=false;endTut();paused=false;$('menu').hidden=false;$('hud').hidden=true;$('panel').hidden=true;$('tPause').hidden=true;document.body.classList.add('inmenu');mark.visible=false;snd.setSong('menu');snd.duck(1,.2);menuHero();const a=AB[sel],won=store.get('won',[]);
  $('wallet').innerHTML=`<span class="c">${fmt(save.coins)}G</span><span>${a.name} Lv${save.lv}</span><span class="x"><i style="width:${save.lv>=MAXLV?100:save.exp/need(save.lv)*100}%"></i></span>`;
- $('picks').innerHTML=AB.slice(0,8).map((b,i)=>`<button class="${owned(b)?'':'lock'}" style="--c:${b.color}" aria-pressed="${i===sel}" aria-label="${b.full}${owned(b)?'':' '+b.price+'G'}" data-i="${i}">${owned(b)&&save.news&&(save.news[b.id]||[]).length?'<i class="nw">NEW</i>':b.best?'<span class="top">最強</span>':''}${b.ch}<span class="pr">${owned(b)?'Lv'+(save.chars[b.id]||{lv:1}).lv:b.price}</span></button>`).join('')+(owned(AB[8])?`<button class="cp" style="--c:${AB[8].color}" aria-pressed="${sel===8}" data-i="8">${(save.news&&save.news.copy||[]).length?'<i class="nw">NEW</i>':''}コピー能力　Lv${save.chars.copy.lv}</button>`:`<button class="cp lock" disabled>？？？　すべての能力を集めると開放（${eight()}／8）</button>`);
+ $('picks').innerHTML=AB.slice(0,8).map((b,i)=>`<button class="${owned(b)?'':'lock'}" style="--c:${b.color}" aria-pressed="${i===sel}" aria-label="${b.full}${owned(b)?'':' '+b.price+'G'}" data-i="${i}">${owned(b)&&save.news&&(save.news[b.id]||[]).length?'<i class="nw">NEW</i>':''}${b.ch}<span class="pr">${owned(b)?'Lv'+(save.chars[b.id]||{lv:1}).lv:b.price}</span></button>`).join('')+(owned(AB[8])?`<button class="cp" style="--c:${AB[8].color}" aria-pressed="${sel===8}" data-i="8">${(save.news&&save.news.copy||[]).length?'<i class="nw">NEW</i>':''}コピー能力　Lv${save.chars.copy.lv}</button><button class="cp st${owned(AB[9])?'':' off'}" style="--c:${AB[9].color}" aria-pressed="${sel===9}" data-i="9">★ 星の能力　${owned(AB[9])?'最強　Lv'+save.chars.cosmo.lv:fmt(AB[9].price)+'G'}</button>`:`<button class="cp lock" disabled>？？？　すべての能力を集めると開放（${eight()}／8）</button>`);
  if(gift)setTimeout(()=>{snd.play('win');flash(.8);panel('コピー能力 開放！','<p>すべての能力を集めた！<br>8つの必殺技を全部使える「コピー能力」が手に入ったよ。</p>',[['やったー！',()=>{$('panel').hidden=true;autoStory()}]])},60);
  $('aname').textContent=a.full+(won.includes(a.id)?'（制覇ずみ）':'');$('adesc').textContent=a.desc;
  const own0=owned(a),val=m=>m[1]===null?'ガード':typeof m[1]==='number'?'威力 '+Math.round(m[1]*DMG):m[1];
  const L=loadOf(a);$('moves').innerHTML=`<li class="ps pk">${own0?`使う技をタップして5つまで選ぼう（<b>${L.length}／5</b>）`:'買うと使えるようになる技'}</li>`+SK.map(k=>{const ok=k==='ult'?own0&&open(k):canPick(a,k),n=k==='ult'?9:L.indexOf(k)+1;return`<li class="mv${ok?'':' no'}${n&&ok?' on':''}"><button data-k="${k}" ${k==='ult'||!ok?'disabled':''} aria-pressed="${!!n}"><u>${n&&ok?n:''}</u>${isNew(a.id,k)?'<i class="nw">NEW</i>':''}<span>${a.list[k][0]}</span><b>${ok||!own0?val(a.list[k]):'Lv'+UN[k]+'で開放'}</b></button></li>`}).join('')+`<li class="ps">Lv10・Lv20 見た目が進化　Lv12 ピンチで攻撃1.3倍　Lv16 技の待ち時間-25%</li>`;
- const own=owned(a),rest=a.price-save.coins;$('goStory').hidden=$('goBrawl').hidden=!own;{const n=save.story||0;$('goCh').hidden=!own||!(n||save.step);$('acts').hidden=!own;const sp=save.step||0;$('goStory').innerHTML=n>=CHN()?`<b class="big">ストーリー</b><span>${CHN()===9?'8つの能力を集めると、つぎの物語が……？':'クリアずみ　もう一度見る'}</span>`:`<b class="big">▶ ストーリー${n||sp?'のつづき':''}</b><span>${epNo(n,sp)}　${CH[n].eps[sp].t}</span>`}$('goShop').hidden=eight()<8;$('goBuy').hidden=own;$('goBuy').disabled=rest>0;$('goBuy').textContent=rest>0?`あと ${fmt(rest)}G で買える`:`${fmt(a.price)}G で買う`;for(const q of['goStory','aname','adesc','moves','goBuy'])ruby($(q));const cp0=$('picks').querySelector('.cp');if(cp0)ruby(cp0);
+ const own=owned(a),rest=a.price-save.coins;$('goStory').hidden=$('goBrawl').hidden=!own;{const n=save.story||0;$('goCh').hidden=!own||!(n||save.step);$('acts').hidden=!own;const sp=save.step||0;$('goStory').innerHTML=n>=CHN()?`<b class="big">ストーリー</b><span>${CHN()===9?'8つの能力を集めると、つぎの物語が……？':'クリアずみ　もう一度見る'}</span>`:`<b class="big">▶ ストーリー${n||sp?'のつづき':''}</b><span>${epNo(n,sp)}　${CH[n].eps[sp].t}</span>`}$('goShop').hidden=eight()<8;$('goBuy').hidden=own;$('goBuy').disabled=rest>0;$('goBuy').textContent=rest>0?`あと ${fmt(rest)}G で買える`:`${fmt(a.price)}G で買う`;for(const q of['goStory','aname','adesc','moves','goBuy'])ruby($(q));for(const q of $('picks').querySelectorAll('.cp'))ruby(q);
 
 }
 $('picks').onclick=e=>{const b=e.target.closest('button');if(b){snd.init();snd.play('ui');sel=+b.dataset.i;store.set('sel',sel);showMenu()}};
@@ -1626,6 +1696,7 @@ CH.push({no:'第10章',id:'copy',rec:17,gold:8000,mix:1,ab:['bolt','light'],def:
 MID.push({name:'鏡狼グラス',size:1.15,rad:1.3,kind:'quad',c:['#8fa3ba','#ffffff','#566a80','#6df0ff'],mane:1,range:5},{name:'星鳥ステラン',size:1.25,rad:1.3,kind:'bird',c:['#2b3a86','#ffe27a','#18214f','#ffffff'],range:10},{name:'魔王ゼルガイアの影',size:1.45,rad:1.7,kind:'quad',c:['#0d0b16','#6a7dff','#05040a','#8fb8ff'],wings:1,heavy:1,range:8});
 const THEME={grave:{id:'grave',color:'#cfc6ff',sky:['#070b22','#2b3566','#10142e','#6f7596']},star:{id:'star',color:'#8fb8ff',sky:['#02030c','#141a4a','#060818','#5a628f']}};
 PLACE.grave={...PLACE.sword,name:'忘れられた水晶の丘',hz:{kind:'pillar',r:2.5,delay:.85}};
+PLACE.cosmo={name:'銀河の庭',moon:['#ffc9f4',12],air:['#ffd7f6',1.1,.6],hz:{kind:'meteor',color:'#8a5ab8',r:2.6,delay:1},make(L,G){[[-34,16,-52,9,'#ff9a6a','#ffd9a0'],[46,8,-44,6,'#5fb8ff','#c8f0ff'],[58,22,30,11,'#b78cff','#ffd0f4'],[-54,6,34,7,'#7af0c0','#e0fff0'],[8,30,-86,13,'#ff7ae6','#ffe27a']].forEach(([x,y,z,q,a,b],i)=>{L.push([ico(q,1),a,[x,y,z]],[ico(q*.99,1),b,[x,y+q*.05,z],[1,2,0]]);G.push([new THREE.TorusGeometry(q*1.6,q*.07,4,40),b,[x,y,z],[1.3+i*.2,.3*i,0]])});round(50,34,90,(x,z)=>G.push([ico(rnd(.15,.55)),['#ffffff','#ffc9f4','#a9e8ff','#ffe9a0'][Math.floor(R()*4)],[x,rnd(-8,52),z]]));round(9,25,29,(x,z)=>G.push([ico(1,0),['#ff7ae6','#7ae9ff','#ffe27a'][Math.floor(R()*3)],[x,rnd(1.5,3),z],[0,R(),0],[.6,rnd(1.6,3),.6]]))}};
 PLACE.star={name:'星の果て',moon:['#8fb8ff',16],air:['#cfe0ff',1.1,.6],hz:{kind:'meteor',color:'#5a6bb8',r:2.6,delay:1},make(L,G){round(26,30,78,(x,z)=>{const y=rnd(-16,34),q=rnd(.8,4);L.push([ico(q,0),['#39406e','#565f98','#2a3058'][Math.floor(R()*3)],[x,y,z],[R()*3,R()*3,0]])});round(40,40,90,(x,z)=>G.push([ico(rnd(.15,.5)),['#ffffff','#ffe9a0','#a9c8ff'][Math.floor(R()*3)],[x,rnd(-6,50),z]]));round(8,25,29,(x,z,a)=>{G.push([cone(.5,rnd(3,7),4),'#8fb8ff',[x,2,z]])});G.push([new THREE.TorusGeometry(46,.35,4,60),'#6f86ff',[0,8,0],[1.2,.3,0]],[new THREE.TorusGeometry(54,.25,4,60),'#ffd45e',[0,8,0],[1.8,-.4,0]])}};
 const part2ok=()=>AB.slice(0,8).every(a=>save.owned.includes(a.id))&&(save.story||0)>=9,CHN=()=>part2ok()?CH.length:9;
 const newPart=()=>part2ok()&&save.story===9&&!save.step&&!save.p2;
@@ -1924,7 +1995,7 @@ $('talk').addEventListener('pointerdown',e=>{e.stopPropagation();tapScene()});$(
 $('goBrawl').onclick=()=>{game.kind='brawl';begin()};
 /* 使う技をホームで5つ選ぶ（1〜5番）。必殺技はいつも9番 */
 const SHOW=['s1','s3','s4','s6','s8'];
-const canPick=(a,k)=>owned(a)&&(a.id==='copy'||(save.chars[a.id]||{lv:1}).lv>=UN[k]);
+const canPick=(a,k)=>owned(a)&&(allSkill(a)||(save.chars[a.id]||{lv:1}).lv>=UN[k]);
 function loadOf(a){
  if(!owned(a))return[];
  save.load=save.load||{};return save.load[a.id]||(save.load[a.id]=SK.slice(0,8).filter(k=>canPick(a,k)).slice(0,5));
@@ -1937,7 +2008,7 @@ function spawnOne(){
  if((mode!=='fight'&&mode!=='ready')||game.kind!=='brawl'||P.dead)return;if(film){later(.4,spawnOne);return}
  if(foes(P).length>=(game.kills<10?3:4))return; // 同時に出るのは4体まで（重くしない）
  if(game.kills>=5&&R()<.09&&!F.some(f=>f.gold)){const a=R()*TAU,x=clamp(P.x+Math.cos(a)*11,-15,15),z=clamp(P.z+Math.sin(a)*11,-15,15),f=fighter(AB[0],{mon:1,mini:1,gold:1,x,z,name:'黄金の小鬼',hp:Math.round(1500*game.hp1/100)*100,pow:.05,brain:1});f.life=16;F.push(f);blast(x,1,z,2.4,'#ffd23f');snd.play('gold');sayS('黄金の小鬼だ！',1600,'逃げる前にたおせば500G');return}
- game.born++;const n=game.kills,big=game.born%10===0,l=AB.filter(a=>a.id!=='sword'&&a.id!=='copy'),b=l[Math.floor(R()*l.length)],an=mode==='ready'?rnd(-.8,.8):R()*TAU;
+ game.born++;const n=game.kills,big=game.born%10===0,l=AB.filter(a=>a.id!=='sword'&&!allSkill(a)),b=l[Math.floor(R()*l.length)],an=mode==='ready'?rnd(-.8,.8):R()*TAU;
  let x=P.x+Math.sin(an)*14,z=P.z+Math.cos(an)*14;const q=Math.hypot(x,z);if(q>ARENA-3){x*=(ARENA-3)/q;z*=(ARENA-3)/q}if(Math.hypot(x-P.x,z-P.z)<6){x=-P.x*.7;z=-P.z*.7}
  const f=fighter(b,{mon:1,mini:!big,x,z,yaw:Math.atan2(P.x-x,P.z-z),name:big?MON[b.id].name:b.name+'の小鬼',hp:Math.round((big?9000:2600)*(1+n*.015)*game.hp1/100)*100,pow:(big?.17:.13)*(1+n*.01)*game.pw,brain:Math.min(.9,(big?.5:.35)+n*.004)});
  f.cd.atk=rnd(.8,2);f.cd.claw=1.2;f.canRage=big;F.push(f);blast(x,1,z,big?4:2.2,b.color);if(big){roar(f);say('大物があらわれた！',1000)}
@@ -2026,7 +2097,7 @@ function step(rdt){
 function loop(now){requestAnimationFrame(loop);const raw=(now-prev)/1000;prev=now;if(paused||window.__hold)return;quality(raw);step(Math.min(.04,Math.max(0,raw)));ren.render(scene,cam)}
 for(const q of['title','goCh','goBrawl','goTut','keys','tools','sskip','btns'])if(q!=='btns')ruby($(q));
 showMenu();autoStory();requestAnimationFrame(loop);
-window.__game={GEAR,pet,scene,showMenu,ending,ending2,prologue,shopMenu,refund:()=>refund,lumi,PRO2,END2,prologue2,FIN,sp:()=>film,zn:()=>zones,vo,ANI,PRO,END,HPT,PWT,EP,storyFoes,dangers:()=>dangers,rubyTokens,ruby,HASK,CH,SC,tapScene,endScene,startChapter,prologue,ending,storyMenu,FUN,dropItem,fever,fighter,save,AB,step,render:()=>ren.render(scene,cam),use,ren,get P(){return P},get F(){return F},get mode(){return mode},setTheme,MON,get slow(){return slow},pick(i){sel=i;showMenu()},game,snd,camReady(){cp.set(0,6,0)}};
+window.__game={COS,GEAR,pet,scene,showMenu,ending,ending2,prologue,shopMenu,refund:()=>refund,lumi,PRO2,END2,prologue2,FIN,sp:()=>film,zn:()=>zones,vo,ANI,PRO,END,HPT,PWT,EP,storyFoes,dangers:()=>dangers,rubyTokens,ruby,HASK,CH,SC,tapScene,endScene,startChapter,prologue,ending,storyMenu,FUN,dropItem,fever,fighter,save,AB,step,render:()=>ren.render(scene,cam),use,ren,get P(){return P},get F(){return F},get mode(){return mode},setTheme,MON,get slow(){return slow},pick(i){sel=i;showMenu()},game,snd,camReady(){cp.set(0,6,0)}};
 }
 </script>
 </body>
