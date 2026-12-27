@@ -66,9 +66,9 @@ main{position:relative;z-index:1;max-width:1120px;margin:26px auto 0;padding:0 1
   padding:4px 14px 6px;font-size:20px;font-weight:normal;letter-spacing:.08em;
   box-shadow:inset 0 5px 0 #7bd85c,inset 0 -5px 0 #2f7d24,4px 4px 0 #3b2a1a}
 .panel h2.blue{background:#3a8fe0;box-shadow:inset 0 5px 0 #7cc0ff,inset 0 -5px 0 #2063a8,4px 4px 0 #3b2a1a}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:34px 26px;justify-items:center;padding-top:8px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:34px 24px;justify-items:center;padding-top:8px}
 /* ---------- カセット型カード ---------- */
-.cart{position:relative;display:block;width:100%;max-width:280px;text-decoration:none;
+.cart{position:relative;display:flex;flex-direction:column;width:100%;max-width:300px;text-decoration:none;
   background:#c3c2ca;border-radius:14px 14px 8px 8px;padding:34px 16px 14px;
   box-shadow:inset 4px 4px 0 #e2e1e8,inset -4px -4px 0 #8f8e98,0 0 0 4px #3b2a1a,6px 8px 0 4px rgba(40,25,10,.35);
   transition:transform .15s,box-shadow .15s}
@@ -79,20 +79,27 @@ main{position:relative;z-index:1;max-width:1120px;margin:26px auto 0;padding:0 1
 .cart:hover,.cart:focus-visible{transform:translateY(-8px) rotate(-1.5deg);outline:none;
   box-shadow:inset 4px 4px 0 #e2e1e8,inset -4px -4px 0 #8f8e98,0 0 0 4px #3b2a1a,8px 14px 0 4px rgba(40,25,10,.3)}
 .label{background:#fff;border:3px solid #3b2a1a;border-radius:6px;overflow:hidden}
-.label img,.label video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;image-rendering:auto}
+.label img,.label video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;image-rendering:auto}
 .label .t{padding:8px 10px 9px;background:var(--c,#ff7a45);color:#fff;border-top:3px solid #3b2a1a}
-.label .t b{display:block;font-weight:normal;font-size:19px;text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.label .t b{display:block;font-weight:normal;font-size:16px;text-shadow:2px 2px 0 rgba(0,0,0,.3)}
 .label .t small{display:block;font-size:11px;opacity:.9;letter-spacing:.06em}
 .desc{font-size:13px;line-height:1.55;margin:10px 2px 8px;color:#2d2a33;min-height:3.1em}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tags span{font-size:11px;background:#fff;border:2px solid #3b2a1a;padding:1px 6px}
-.play{display:block;margin-top:10px;text-align:center;background:#ffcf33;border:3px solid #3b2a1a;
+.tags{margin-bottom:10px}
+.play{display:block;margin-top:auto;text-align:center;background:#ffcf33;border:3px solid #3b2a1a;
   padding:6px 0 7px;font-size:17px;box-shadow:inset 0 4px 0 #ffe98a,inset 0 -4px 0 #e0a100}
 .cart:hover .play{background:#ffe066}
 .brand{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:9px;color:#8f8e98;letter-spacing:.2em}
 .badges{position:absolute;top:-14px;right:-12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;z-index:2}
 .badge{font-size:15px;color:#fff;border:3px solid #3b2a1a;padding:2px 8px 3px;transform:rotate(6deg);
   box-shadow:3px 3px 0 #3b2a1a;animation:bob 1.4s steps(2) infinite}
+.badges.left{right:auto;left:-12px;align-items:flex-start}
+.badges.left .badge{rotate:-12deg}
+.badge.rec{background:#5a35d6;color:#ffe066}
+.cart.pick{background:#ffd84a;box-shadow:inset 4px 4px 0 #fff3a0,inset -4px -4px 0 #d99a00,0 0 0 4px #3b2a1a,6px 8px 0 4px rgba(40,25,10,.35)}
+.cart.pick::before{background:repeating-linear-gradient(#e0a100 0 3px,#ffe98a 3px 6px)}
+.cart.pick .brand{color:#7a5200}
 .badge.new{background:#ff3f5f}.badge.hot{background:#ff9a1f}.badge.up{background:#2fb3a5}
 @keyframes bob{50%{transform:rotate(6deg) translateY(-3px)}}
 .cart.soon{background:#9a99a3;cursor:default;box-shadow:inset 4px 4px 0 #b7b6bf,inset -4px -4px 0 #74737c,0 0 0 4px #3b2a1a,6px 8px 0 4px rgba(40,25,10,.35)}
@@ -124,7 +131,19 @@ footer{position:relative;z-index:1;margin-top:30px}
 @media (max-width:560px){
   .catch{font-size:13px;padding:6px 10px}
   .panel{padding:28px 14px 26px}
-  .shelf{grid-template-columns:1fr}
+  /* スマホは2列。説明とタグをかくして、全部のゲームを見わたしやすくする */
+  .shelf{grid-template-columns:1fr 1fr;gap:28px 16px}
+  .cart{padding:26px 8px 16px}
+  .cart::before{left:10px;right:10px;top:7px;height:12px}
+  .desc,.tags{display:none}
+  .label{flex:1;display:flex;flex-direction:column}
+  .label .t{flex:1;padding:6px 7px 7px}
+  .label .t b{font-size:14px;line-height:1.3}
+  .label .t small{font-size:10px;margin-top:2px}
+  .play{margin-top:8px;font-size:15px}
+  .badge{font-size:12px;padding:1px 5px 2px}
+  .badges{right:-8px}.badges.left{left:-8px}
+  .soonbox{font-size:24px}
   .news li{flex-direction:column;gap:4px}
 }
 @media (prefers-reduced-motion:reduce){.cloud,.badge,.hero,.sun .rays{animation:none}}
@@ -146,10 +165,11 @@ footer{position:relative;z-index:1;margin-top:30px}
      新しいゲームを足すときは、下の <a class="cart" ...> から </a> までをまるごとコピーして、
      （動画がないゲームは <video ...>〜</video> を <img ...> だけにします）
      上（先頭）に貼りつけ、タイトル・リンク・画像・説明を書きかえます。
-     バッジ：<span class="badge new">NEW</span> / <span class="badge hot">人気</span> / <span class="badge up">更新</span> -->
+     バッジ：<span class="badge new" data-from="2026-12-24">NEW</span>（data-from は公開した日。1か月たつと自動で消えます） / <span class="badge hot">人気</span> / <span class="badge up">更新</span>
+     おすすめ：class="cart pick" と <div class="badges left">…★おすすめ…</div> の2つを、おすすめしたいゲームに移します -->
 
   <a class="cart" href="./athletic-fantasy/">
-    <div class="badges"><span class="badge new">NEW</span></div>
+    <div class="badges"><span class="badge new" data-from="2026-12-27">NEW</span></div>
     <div class="label"><video src="./athletic-fantasy/card.mp4" poster="./athletic-fantasy/thumb.jpg" width="480" height="270" muted loop playsinline preload="none" aria-label="アスレチックファンタジーのプレイ動画"><img src="./athletic-fantasy/thumb.jpg" width="480" height="270" alt="アスレチックファンタジーのプレイ画面"></video>
       <div class="t" style="--c:#19a974"><b style="word-break:keep-all">アスレチック<wbr>ファンタジー</b><small>友だちとオンラインレース！</small></div></div>
     <p class="desc">空にうかぶ島をジャンプでわたる3Dアスレチック！トレーニングルームで足をはやくして、合言葉で友だちとレースしよう！</p>
@@ -158,8 +178,9 @@ footer{position:relative;z-index:1;margin-top:30px}
     <span class="brand">SANEYUKI GAMES</span>
   </a>
 
-  <a class="cart" href="./aura-crash/">
-    <div class="badges"><span class="badge new">NEW</span></div>
+  <a class="cart pick" href="./aura-crash/">
+    <div class="badges left"><span class="badge rec">★おすすめ</span></div>
+    <div class="badges"><span class="badge new" data-from="2026-12-24">NEW</span></div>
     <div class="label"><video src="./aura-crash/card.mp4" poster="./aura-crash/thumb.jpg" width="480" height="270" muted loop playsinline preload="none" aria-label="オーラクラッシュのプレイ動画"><img src="./aura-crash/thumb.jpg" width="480" height="270" alt="オーラクラッシュのプレイ画面"></video>
       <div class="t" style="--c:#5a35d6"><b>オーラクラッシュ</b><small>声つきストーリー！</small></div></div>
     <p class="desc">負けたら能力をうばわれる！ライバルの能力者たちと戦う、声つきの3D能力バトル！</p>
@@ -169,7 +190,7 @@ footer{position:relative;z-index:1;margin-top:30px}
   </a>
 
   <a class="cart" href="./monster-card-battle/">
-    <div class="badges"><span class="badge new">NEW</span></div>
+    <div class="badges"><span class="badge new" data-from="2026-12-22">NEW</span></div>
     <div class="label"><video src="./monster-card-battle/card.mp4" poster="./monster-card-battle/thumb.jpg" width="480" height="270" muted loop playsinline preload="none" aria-label="モンスターカードバトルのプレイ動画"><img src="./monster-card-battle/thumb.jpg" width="480" height="270" alt="モンスターカードバトルのプレイ画面"></video>
       <div class="t" style="--c:#ff9f1c"><b>モンスターカードバトル</b><small>140しゅるいの カードを あつめよう！</small></div></div>
     <p class="desc">モンスターカードを集めてデッキを作り、12人のトレーナーとバトル！パックをタップで割って、キラキラのMAXカードをゲットしよう！</p>
@@ -179,7 +200,7 @@ footer{position:relative;z-index:1;margin-top:30px}
   </a>
 
   <a class="cart" href="./tank-shinka-battle/">
-    <div class="badges"><span class="badge new">NEW</span></div>
+    <div class="badges"><span class="badge new" data-from="2026-12-20">NEW</span></div>
     <div class="label"><video src="./tank-shinka-battle/card.mp4" poster="./tank-shinka-battle/thumb.jpg" width="480" height="270" muted loop playsinline preload="none" aria-label="タンク進化バトルのプレイ動画"><img src="./tank-shinka-battle/thumb.jpg" width="480" height="270" alt="タンク進化バトルのプレイ画面"></video>
       <div class="t" style="--c:#e8453c"><b>タンク進化バトル</b><small>オンライン対戦できる！</small></div></div>
     <p class="desc">撃って、育てて、どんどん進化！合言葉で友だちとオンライン対戦もできる3Dタンクバトル！</p>
@@ -189,7 +210,7 @@ footer{position:relative;z-index:1;margin-top:30px}
   </a>
 
   <a class="cart" href="./hoshikuzu-striker/">
-    <div class="badges"><span class="badge new">NEW</span></div>
+    <div class="badges"><span class="badge new" data-from="2026-12-19">NEW</span></div>
     <div class="label"><video src="./hoshikuzu-striker/card.mp4" poster="./hoshikuzu-striker/thumb.jpg" width="480" height="270" muted loop playsinline preload="none" aria-label="星屑ストライカーのプレイ動画"><img src="./hoshikuzu-striker/thumb.jpg" width="480" height="270" alt="星屑ストライカーのプレイ画面"></video>
       <div class="t" style="--c:#7a4dff"><b>星屑ストライカー</b><small>STARDUST STRIKER</small></div></div>
     <p class="desc">せまる敵をうちおとして、レベルアップでどんどん強くなる宇宙シューティング！</p>
@@ -233,6 +254,12 @@ footer{position:relative;z-index:1;margin-top:30px}
 
 <script>
 /* ゲームいちらんとお知らせは、上の HTML に直接書いてあります */
+// ---- NEW バッジ ----
+// 公開した日（data-from）から1か月たったら自動で消す。
+document.querySelectorAll(".badge.new[data-from]").forEach(b=>{
+  const [y,m,d]=b.dataset.from.split("-").map(Number);
+  if(new Date()>=new Date(y,m,d)) b.remove();   // m は 0 はじまりなので、そのまま渡すと翌月になる
+});
 // ---- カードの動画 ----
 // ふだんは表紙の画像だけ。パソコンはカーソルを乗せたとき、スマホは画面に入ったときに再生する。
 // 「動きを減らす」設定の人には画像だけ見せる。
