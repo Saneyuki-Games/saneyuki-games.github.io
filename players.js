@@ -102,8 +102,8 @@ if (!shelf) {
   const cards = new Map();
   shelf.querySelectorAll("a.cart").forEach(a => {
     const el = document.createElement("span");
-    el.className = "now"; el.hidden = true;
-    a.querySelector(".label").append(el);
+    el.className = "now";
+    a.querySelector(".label .t").before(el);   // 動画のすぐ下
     cards.set(new URL(a.href).pathname.split("/").filter(Boolean).pop(), el);
   });
   const seen = URLS.map(() => new Map()), up = URLS.map(() => false);   // seen: "ゲーム/番号" → 最後にとどいた時刻
@@ -117,9 +117,9 @@ if (!shelf) {
     who.forEach(k => { const g = k.split("/")[0]; n[g] = (n[g] || 0) + 1; });
     cards.forEach((el, g) => {
       const c = n[g] || 0;
-      el.hidden = !up.some(Boolean);
-      el.classList.toggle("on", c > 0);
-      el.textContent = c > 999 ? "いま999人以上プレイ中" : `いま${c}人${c ? "プレイ中" : ""}`;
+      const ok = up.some(Boolean);                       // つながっていない間は、帯だけ残して人数は出さない
+      el.classList.toggle("on", ok && c > 0);            // 1人以上なら赤くなる
+      el.textContent = !ok ? "" : c > 999 ? "いま999人以上プレイ中" : `いま${c}人${c ? "プレイ中" : ""}`;
       el.title = "いまこのゲームをプレイしている人数";
     });
   };

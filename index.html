@@ -81,12 +81,10 @@ main{position:relative;z-index:1;max-width:1120px;margin:26px auto 0;padding:0 1
 .label{background:#fff;border:3px solid #3b2a1a;border-radius:6px;overflow:hidden}
 .label img,.label video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;image-rendering:auto}
 /* いま何人プレイしているか（players.js が数字を入れる） */
-.label{position:relative}
-.now{position:absolute;left:6px;top:6px;z-index:1;display:flex;align-items:center;gap:5px;background:rgba(28,22,34,.86);color:#cfcbd8;
-  font-size:12px;line-height:1;padding:5px 8px;border-radius:3px}
-.now[hidden]{display:none}
-.now::before{content:"";width:8px;height:8px;background:#8f8e98}
-.now.on{color:#fff}.now.on::before{background:#5be36a}
+.now{display:flex;align-items:center;justify-content:center;gap:6px;min-height:26px;background:#2b2733;color:#cfcbd8;
+  border-top:3px solid #3b2a1a;font-size:13px;line-height:1;padding:4px 6px}
+.now:not(:empty)::before{content:"";width:8px;height:8px;background:#8f8e98}
+.now.on{background:#d91e2e;color:#fff}.now.on::before{background:#fff}
 .label .t{padding:8px 10px 9px;background:var(--c,#ff7a45);color:#fff;border-top:3px solid #3b2a1a}
 .label .t b{display:block;font-weight:normal;font-size:16px;text-shadow:2px 2px 0 rgba(0,0,0,.3)}
 .label .t small{display:block;font-size:11px;opacity:.9;letter-spacing:.06em}
@@ -355,6 +353,6 @@ cloud(40,1.2,70,-20); cloud(160,0.8,95,-60); cloud(300,1,80,-5); cloud(520,0.7,1
 
 </script>
 <!-- いま何人プレイしているかの表示 -->
-<script src="./players.js" defer></script>
+<script src="./players.js?v=2" defer></script>
 </body>
 </html>
