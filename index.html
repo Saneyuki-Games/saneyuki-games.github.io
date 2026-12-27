@@ -80,6 +80,13 @@ main{position:relative;z-index:1;max-width:1120px;margin:26px auto 0;padding:0 1
   box-shadow:inset 4px 4px 0 #e2e1e8,inset -4px -4px 0 #8f8e98,0 0 0 4px #3b2a1a,8px 14px 0 4px rgba(40,25,10,.3)}
 .label{background:#fff;border:3px solid #3b2a1a;border-radius:6px;overflow:hidden}
 .label img,.label video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;image-rendering:auto}
+/* いま何人プレイしているか（players.js が数字を入れる） */
+.label{position:relative}
+.now{position:absolute;left:6px;top:6px;z-index:1;display:flex;align-items:center;gap:5px;background:rgba(28,22,34,.86);color:#cfcbd8;
+  font-size:12px;line-height:1;padding:5px 8px;border-radius:3px}
+.now[hidden]{display:none}
+.now::before{content:"";width:8px;height:8px;background:#8f8e98}
+.now.on{color:#fff}.now.on::before{background:#5be36a}
 .label .t{padding:8px 10px 9px;background:var(--c,#ff7a45);color:#fff;border-top:3px solid #3b2a1a}
 .label .t b{display:block;font-weight:normal;font-size:16px;text-shadow:2px 2px 0 rgba(0,0,0,.3)}
 .label .t small{display:block;font-size:11px;opacity:.9;letter-spacing:.06em}
@@ -164,6 +171,7 @@ footer{position:relative;z-index:1;margin-top:30px}
 <!-- ===== ゲームいちらん =====
      新しいゲームを足すときは、下の <a class="cart" ...> から </a> までをまるごとコピーして、
      （動画がないゲームは <video ...>〜</video> を <img ...> だけにします）
+     プレイ人数を出すため、ゲームの index.html の </body> のすぐ上に <script src="../players.js" defer></script> を入れます。
      上（先頭）に貼りつけ、タイトル・リンク・画像・説明を書きかえます。
      バッジ：<span class="badge new" data-from="2026-12-24">NEW</span>（data-from は公開した日。1か月たつと自動で消えます） / <span class="badge hot">人気</span> / <span class="badge up">更新</span>
      おすすめ：class="cart pick" と <div class="badges left">…★おすすめ…</div> の2つを、おすすめしたいゲームに移します -->
@@ -346,5 +354,7 @@ function cloud(top,scale,dur,delay){
 cloud(40,1.2,70,-20); cloud(160,0.8,95,-60); cloud(300,1,80,-5); cloud(520,0.7,110,-80);
 
 </script>
+<!-- いま何人プレイしているかの表示 -->
+<script src="./players.js" defer></script>
 </body>
 </html>
