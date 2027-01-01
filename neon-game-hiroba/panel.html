@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>光るパネルたたき</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@800&family=RocknRoll+One&display=swap">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<canvas id="cv" aria-label="光るパネル"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="wallet.js"></script><script src="common.js"></script>
+<script>
+{
+const S=Stage($('cv'),'#0a0630'),{scene,cam}=S;
+S.stars(300,[-1500,1500,-700,900,-1900,-600]);
+S.mesh(new THREE.BoxGeometry(400,40,400),S.lit('#26309a',.25),0,-24,0);
+for(const[x,z,w,d]of[[0,-200,408,8],[0,200,408,8],[-200,0,8,408],[200,0,8,408]])S.mesh(new THREE.BoxGeometry(w,12,d),S.flat(x?PK:CY),x,0,z);
+const mark=f=>S.tex(128,128,q=>{q.translate(64,64);q.fillStyle=q.strokeStyle='#fff';q.lineWidth=20;q.lineCap='round';f(q)});
+const M={go:null,gold:mark(q=>{q.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?24:54;q.lineTo(Math.cos(a)*r,Math.sin(a)*r)}q.fill()}),bad:mark(q=>{q.beginPath();q.moveTo(-34,-34);q.lineTo(34,34);q.moveTo(34,-34);q.lineTo(-34,34);q.stroke()})};
+const KIND={go:{c:CY,p:1},gold:{c:GO,p:3},bad:{c:'#ff2b45',p:-2}},KEYS=['qwe','asd','zxc'].join('');
+const P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+ const x=(c-1)*122,z=(r-1)*122,g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ S.mesh(new THREE.CylinderGeometry(54,56,12,40),S.lit('#0c1140',.2),0,0,0,g);
+ const m=S.mesh(new THREE.SphereGeometry(47,36,16,0,7,0,Math.PI/2),S.lit('#3a49a8',.2),0,4,0,g);m.scale.y=.55;
+ const i=S.mesh(new THREE.PlaneGeometry(54,54),S.flat('#fff',{transparent:true,depthTest:false}),0,34,6,g);i.rotation.x=-1.1;i.visible=false;
+ P.push({x,z,g,m,i,k:'',t:0,hit:0,pool:S.pool(x,7,z,210,CY,0)})}
+let next=0,seq=0;
+const G=Mini({id:'panel',cost:3,time:30,coins:s=>Math.floor(s/5),begin(){P.forEach(p=>p.k='');next=.6;seq=0;bset.tempo=.115}});
+function light(){const f=P.filter(p=>!p.k);if(!f.length)return;const p=f[Math.random()*f.length|0],e=1-G.t/30,r=Math.random();seq++;
+ p.k=r<.12?'gold':r<.32&&seq>6?'bad':'go';p.t=p.k==='bad'?1.1:1.35-e*.55;const k=KIND[p.k];p.m.material.color.set(k.c);p.m.material.emissive.set(k.c);p.pool.material.color.set(k.c);p.i.visible=!!M[p.k];if(M[p.k]){p.i.material.map=M[p.k];p.i.material.needsUpdate=true}}
+function off(p){p.k='';p.i.visible=false;p.m.material.color.set('#3a49a8');p.m.material.emissive.set('#3a49a8')}
+function hit(p){if(!G.on)return;p.hit=1;if(!p.k){tone(160,.06,'square',.1);return}const k=KIND[p.k],[x,y]=S.sp(new THREE.Vector3(p.x,50,p.z));G.add(k.p,x,y,k.c);S.boom(p.x,30,p.z,k.c,k.p>1?36:18,300);k.p<0?tone(200,.35,'sawtooth',.2,60):tone(k.p>1?988:660,.12,'square',.18,k.p>1?1976:990);off(p)}
+$('cv').addEventListener('pointerdown',e=>{e.preventDefault();const r=S.ray(e.clientX,e.clientY).ray,o=r.origin,d=r.direction,t=(18-o.y)/d.y,x=o.x+d.x*t,z=o.z+d.z*t;let b=null,bd=66;for(const p of P){const q=Math.hypot(p.x-x,p.z-z);if(q<bd){bd=q;b=p}}if(b)hit(b)});
+addEventListener('keydown',e=>{if(e.repeat)return;let i=KEYS.indexOf(e.key.toLowerCase());if(/^[1-9]$/.test(e.key))i=[6,7,8,3,4,5,0,1,2][e.key-1];if(i>=0&&P[i])hit(P[i])});
+S.onsize=(w,h)=>{const a=w/h,d=a<.75?470/Math.max(.4,a):a<1.1?690:600;cam.position.set(0,d*.86,d*.6);cam.lookAt(0,a<.75?0:8,0)};S.size();
+S.run((dt,T)=>{G.tick(dt);if(G.on){next-=dt;if(next<=0){light();if(G.t<14&&Math.random()<.4)light();next=.62-(1-G.t/30)*.3}}
+ for(const p of P){if(p.k){p.t-=dt;if(p.t<=0)off(p)}p.hit=Math.max(0,p.hit-dt*6);const u=p.k?1:0;p.m.scale.y+=((u?.95:.5)*(1-p.hit*.5)-p.m.scale.y)*Math.min(1,dt*18);p.i.position.y=8+p.m.scale.y*47;p.m.material.emissiveIntensity=u?.75+Math.sin(T*14)*.12:.2;p.pool.material.opacity+=(u*.9-p.pool.material.opacity)*Math.min(1,dt*14)}
+ S.sparks(dt)});
+G.start();if(!G.on){$('end').hidden=false;$('eh').textContent='光るパネルたたき';$('again').textContent='スタート　● 3'}
+}
+</script>
+</body></html>

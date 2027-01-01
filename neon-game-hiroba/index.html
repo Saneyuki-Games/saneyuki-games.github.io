@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ネオンゲームひろば｜無料ブラウザ3Dミニゲーム集（ピンボール・バスケ） - SANEYUKI GAMES</title>
+<meta name="description" content="ネオンゲームひろば：ブラウザですぐ遊べる無料の3Dミニゲーム集。ネオンにかがやく広場で、遊びたい台をタッチしてコインを入れよう。ボールがどんどんふえる「ピンボール」、ねらってシュートする「バスケ」、光をたたく「パネルたたき」の3台。コインはゲームの中だけのもので、お金はかかりません。登録なし・スマホでも遊べます。">
+<link rel="canonical" href="https://saneyuki-games.github.io/neon-game-hiroba/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SANEYUKI GAMES">
+<meta property="og:title" content="ネオンゲームひろば｜無料ブラウザ3Dミニゲーム集（ピンボール・バスケ） - SANEYUKI GAMES"><meta property="og:description" content="ネオンの広場で、台をタッチしてコインを入れて遊ぶ3Dミニゲーム集！ピンボール・バスケ・パネルたたきが無料で遊べます。">
+<meta property="og:url" content="https://saneyuki-games.github.io/neon-game-hiroba/"><meta property="og:image" content="https://saneyuki-games.github.io/neon-game-hiroba/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "ネオンゲームひろば", "url": "https://saneyuki-games.github.io/neon-game-hiroba/", "description": "ネオンゲームひろば：ブラウザですぐ遊べる無料の3Dミニゲーム集。ネオンにかがやく広場で、遊びたい台をタッチしてコインを入れよう。ボールがどんどんふえる「ピンボール」、ねらってシュートする「バスケ」、光をたたく「パネルたたき」の3台。コインはゲームの中だけのもので、お金はかかりません。登録なし・スマホでも遊べます。", "genre": ["ミニゲーム", "ピンボール"], "gamePlatform": "Web browser", "playMode": ["SinglePlayer"], "applicationCategory": "Game", "operatingSystem": "Any", "inLanguage": "ja", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "author": {"@type": "Person", "name": "真之"}, "publisher": {"@type": "Organization", "name": "SANEYUKI GAMES", "url": "https://saneyuki-games.github.io/"}}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@800&family=RocknRoll+One&display=swap">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<style>
+#game{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:5;background:var(--bg)}
+.hud h1{flex:1;margin:0;font-size:clamp(21px,5.4vw,40px);white-space:nowrap}
+.hud .coin{font-size:20px;background:#0b1136dd;border:2px solid var(--gold);border-radius:99px;padding:4px 16px}
+.sgback{display:table;margin-top:6px;pointer-events:auto;font-size:14px;line-height:1;color:#fff;text-decoration:none;text-shadow:none;background:#0b1136dd;border:2px solid #34428c;border-radius:20px;padding:9px 13px}
+.sgback:hover{border-color:var(--a)}.sgback:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+#labs button{position:absolute;translate:-50% 0;white-space:nowrap;font-size:clamp(14px,3.6vw,19px);line-height:1.3;padding:6px 14px;border-color:var(--l);box-shadow:0 0 16px var(--l)}
+#foot{position:absolute;inset:auto 0 0;display:flex;justify-content:center;gap:8px;padding:10px;z-index:1;flex-wrap:wrap}
+#foot button{font-size:14px}
+#token{position:absolute;z-index:4;width:64px;height:64px;margin:-32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbd0,#ffd23a 45%,#a86a00);border:4px solid #fff1a0;pointer-events:none;display:grid;place-items:center;color:#8a5200;font-size:30px;line-height:1}
+#skins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#skins button{padding:8px 2px;font-size:13px;line-height:1.35}
+#skins i{display:block;width:46px;height:46px;border-radius:50%;margin:0 auto 5px;box-shadow:inset -6px -7px 12px #0008}
+#skins [aria-pressed=true]{border-color:var(--c);background:#2a3a12}
+#skins .no{opacity:.55}
+</style>
+<canvas id="cv" aria-label="ゲームひろば"></canvas>
+<div class="hud"><h1>ネオンゲームひろば<a class="sgback" href="../">← SANEYUKI GAMES</a></h1><div class="coin">● <b id="co"></b></div></div>
+<div id="labs"></div>
+<div id="foot"><button id="help" hidden>おたすけコイン ● 20 もらう</button><button id="vb">音量</button><button id="shopb">ピンボールの玉をえらぶ</button></div>
+<div class="over" id="vol" hidden><div class="box"><h2>音量</h2><div class="vr"><label for="vm">音楽</label><output id="vmn"></output><input type="range" id="vm" min="0" max="100" step="5"></div><div class="vr"><label for="vs">効果音</label><output id="vsn"></output><input type="range" id="vs" min="0" max="100" step="5"></div><button class="go" id="volx">とじる</button></div></div>
+<div class="over" id="shop" hidden><div class="box"><h2>玉をえらぶ</h2><div class="coin" id="wal"></div><div id="skins"></div><button class="go" id="shopx">とじる</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="wallet.js"></script><script src="common.js"></script>
+<script>
+{
+const S=Stage($('cv'),'#0a0628'),{scene,cam}=S;
+S.stars(500,[-2200,2200,-300,1500,-2300,-700]);
+{const f=S.mesh(new THREE.CircleGeometry(620,64),S.flat('#fff',{map:S.tex(1024,1024,q=>{q.fillStyle='#120a3e';q.fillRect(0,0,1024,1024);q.translate(512,512);['#19f0ff','#ff3da8','#d4ff3a','#8f6bff'].forEach((c,i)=>{q.strokeStyle=c;q.lineWidth=10;q.globalAlpha=.75;q.beginPath();q.arc(0,0,130+i*115,0,7);q.stroke()});q.globalAlpha=.35;q.strokeStyle='#5a78ff';q.lineWidth=3;for(let i=0;i<24;i++){q.beginPath();q.moveTo(0,0);q.lineTo(Math.cos(i*.2618)*512,Math.sin(i*.2618)*512);q.stroke()}})}),0,0,0);f.rotation.x=-Math.PI/2;
+ const e=S.mesh(new THREE.TorusGeometry(620,7,10,90),S.flat(CY),0,0,0);e.rotation.x=Math.PI/2;S.mesh(new THREE.CylinderGeometry(620,560,60,64,1,true),S.lit('#2a1a90',.3),0,-32,0)}
+const sign=(s,c,w,h)=>S.flat('#fff',{map:S.tex(512,Math.round(512*h/w),(q,W,H)=>{const d=()=>{q.fillStyle='#0a0a2c';q.fillRect(0,0,W,H);q.strokeStyle=c;q.lineWidth=14;q.strokeRect(9,9,W-18,H-18);let z=H*.56;q.font=z+'px "RocknRoll One",sans-serif';const m=q.measureText(s).width;if(m>W-60){z*=(W-60)/m;q.font=z+'px "RocknRoll One",sans-serif'}q.textAlign='center';q.textBaseline='middle';q.shadowColor=c;q.shadowBlur=26;q.fillStyle='#fff';q.fillText(s,W/2,H/2+4);q.shadowBlur=0};d();draws.push(d)})}),draws=[];
+const box=(g,w,h,d,m,x,y,z)=>S.mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,g);
+/* 3つの台 */
+const CAB=[
+ {id:'pinball',file:'pinball.html',n:'ピンボール',cost:10,c:CY},
+ {id:'basket',file:'basket.html',n:'バスケ',cost:5,c:OR},
+ {id:'panel',file:'panel.html',n:'パネルたたき',cost:3,c:PK}];
+for(const c of CAB){c.g=new THREE.Group();scene.add(c.g);c.pool=S.pool(0,2,0,420,c.c,.6,c.g)}
+{const g=CAB[0].g,t=new THREE.Group();t.position.set(0,92,14);t.rotation.x=.16;g.add(t);
+ box(t,124,30,216,S.lit('#2a3ab8',.3),0,0,0);const top=box(t,110,3,200,S.flat('#fff',{map:S.tex(256,460,q=>{const d=q.createLinearGradient(0,0,0,460);d.addColorStop(0,'#0b1250');d.addColorStop(.6,'#4a1a9a');d.addColorStop(1,'#0a0d40');q.fillStyle=d;q.fillRect(0,0,256,460);for(const[x,y,c]of[[80,120,CY],[176,120,PK],[128,190,LI]]){q.fillStyle=c;q.beginPath();q.arc(x,y,24,0,7);q.fill();q.fillStyle='#fff';q.beginPath();q.arc(x,y,9,0,7);q.fill()}q.lineWidth=14;q.lineCap='round';q.strokeStyle=CY;q.beginPath();q.moveTo(66,385);q.lineTo(112,412);q.stroke();q.strokeStyle=PK;q.beginPath();q.moveTo(190,385);q.lineTo(144,412);q.stroke()})}),0,17,0);
+ for(const x of[-60,60])box(t,6,12,216,S.flat(CY),x,20,0);for(const z of[-106,106])box(t,124,12,6,S.flat(CY),0,20,z);
+ for(const x of[-50,50])for(const z of[-80,100])S.mesh(new THREE.CylinderGeometry(5,4,z<0?96:74,10),S.lit('#dfe6ff',.1),x,z<0?48:37,z,g);
+ box(g,132,104,26,S.lit('#1c2a9a',.3),0,190,-92);box(g,122,84,2,sign('ピンボール',CY,122,84),0,192,-78);
+ CAB[0].ball=S.mesh(new THREE.SphereGeometry(7,20,14),new THREE.MeshStandardMaterial({color:'#fff',metalness:1,roughness:.08,envMap:S.env,emissive:'#5a78b8',emissiveIntensity:.4}),0,26,0,t)}
+{const g=CAB[1].g;box(g,140,34,200,S.lit('#a03a10',.35),0,17,10);const r=box(g,124,4,170,S.lit('#ffb060',.3),0,52,16);r.rotation.x=.18;
+ for(const x of[-68,68])box(g,5,150,190,S.lit('#ff8a2b',.3,{transparent:true,opacity:.28,depthWrite:false}),x,110,6);
+ box(g,140,250,12,S.lit('#3a1a80',.3),0,125,-92);box(g,136,44,8,sign('バスケ',OR,136,44),0,250,-82);
+ box(g,92,62,5,S.lit('#ffffff',.35),0,186,-82);const h=S.mesh(new THREE.TorusGeometry(22,2.6,10,30),S.flat(OR),0,164,-56,g);h.rotation.x=Math.PI/2;S.mesh(new THREE.CylinderGeometry(22,14,28,12,3,true),S.flat('#fff',{wireframe:true}),0,149,-56,g);
+ CAB[1].ball=S.mesh(new THREE.SphereGeometry(12,20,14),S.lit('#ff7a1c',.5),0,70,60,g);for(const x of[-34,0,34])S.mesh(new THREE.SphereGeometry(12,18,12),S.lit('#ff7a1c',.35),x,55,84,g)}
+{const g=CAB[2].g;box(g,150,74,140,S.lit('#8a1660',.35),0,37,10);const t=new THREE.Group();t.position.set(0,82,10);t.rotation.x=.28;g.add(t);box(t,150,12,144,S.lit('#1d2a90',.3),0,0,0);
+ CAB[2].d=[];for(let i=0;i<9;i++){const m=S.mesh(new THREE.SphereGeometry(18,22,12,0,7,0,Math.PI/2),S.lit('#3a49a8',.2),(i%3-1)*46,6,((i/3|0)-1)*44,t);CAB[2].d.push(m)}
+ for(const x of[-66,66])box(g,8,130,10,S.lit(PK,.6),x,140,-58);box(g,150,60,12,sign('パネルたたき',PK,150,60),0,214,-58)}
+document.fonts&&document.fonts.load('40px "RocknRoll One"','ピンボールバスケパネルたたき').then(()=>{draws.forEach(d=>d());scene.traverse(o=>{if(o.material&&o.material.map)o.material.map.needsUpdate=true})}).catch(()=>{});
+/* 案内ロボ：さわった台までジャンプする */
+const rb=new THREE.Group();scene.add(rb);
+{S.mesh(new THREE.CylinderGeometry(17,21,30,24),S.lit('#eaf0ff',.25),0,24,0,rb);S.mesh(new THREE.SphereGeometry(24,28,20),S.lit('#eaf0ff',.25),0,58,0,rb);const f=S.mesh(new THREE.SphereGeometry(20,24,16),S.flat('#0a1040'),0,58,8,rb);f.scale.set(1,.72,.9);for(const x of[-8,8]){S.mesh(new THREE.SphereGeometry(3.6,12,8),S.flat(CY),x,60,25,rb);S.mesh(new THREE.SphereGeometry(8,12,10),S.lit(PK,.5),x*2.9,28,0,rb);S.mesh(new THREE.SphereGeometry(8,12,8),S.lit('#7a8cff',.4),x*1.2,6,2,rb)}S.mesh(new THREE.CylinderGeometry(1.4,1.4,14,6),S.lit('#fff',.3),0,86,0,rb);S.mesh(new THREE.SphereGeometry(5,14,10),S.flat(LI),0,95,0,rb);S.pool(0,2,0,110,CY,.6,rb)}
+let home=new THREE.Vector3(0,0,240),jump=null,busy=false,open=false;rb.position.copy(home);
+$('labs').innerHTML=CAB.map((c,i)=>`<button data-i="${i}" style="--l:${c.c}">${c.n}　<span class="coin">● ${c.cost}</span></button>`).join('');
+const labs=[...$('labs').children];
+function coin(){const n=Wallet.coin;$('co').textContent=n;$('help').hidden=n>=10}
+S.onsize=(w,h)=>{const tall=w/h<.85;
+ const pos=tall?[[0,-190,0],[-135,150,.22],[135,150,-.22]]:[[0,-60,0],[-270,30,.42],[270,30,-.42]];CAB.forEach((c,i)=>{c.g.position.set(pos[i][0],0,pos[i][1]);c.g.rotation.y=pos[i][2]});home.set(0,0,tall?430:300);if(!busy)rb.position.copy(home);
+ cam.fov=36;cam.updateProjectionMatrix();const pt=tall?[[0,250,-290],[-235,0,250],[235,0,250],[0,0,440]]:[[-370,0,130],[370,0,130],[0,262,-150],[-330,262,-60],[330,262,-60],[0,0,330]];const p=tall?.72:.42;let d=1300,y=90,top=1-2*(tall?88:64)/h,bot=-1+2*(tall?118:104)/h;
+ for(let i=0;i<60;i++){cam.position.set(0,y+Math.sin(p)*d,Math.cos(p)*d);cam.lookAt(0,y,0);cam.updateMatrixWorld();let a=0,y0=9,y1=-9;for(const q of pt){const v=new THREE.Vector3(...q).project(cam);a=Math.max(a,Math.abs(v.x));y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}const k=Math.max(a/.97,(y1-y0)/(top-bot));y+=((y0+y1)/2-(top+bot)/2)*d*.3;d*=1+(k-1)*.6}
+ CAB.forEach((c,i)=>{const v=new THREE.Vector3(0,0,i===0?(tall?95:135):130).applyAxisAngle(new THREE.Vector3(0,1,0),c.g.rotation.y).add(c.g.position),[x,y]=S.sp(v),b=labs[i],hw=b.offsetWidth/2+6;b.style.left=clamp(x,hw,w-hw)+'px';b.style.top=y+'px'})};
+S.size();coin();
+/* 台をタッチ → ロボがジャンプ → コインが入る → すぐ始まる */
+function play(i){
+ if(busy||open)return;audio();const c=CAB[i];
+ if(Wallet.coin<c.cost){fly('コインが たりないよ',innerWidth/2,innerHeight*.45,GO);tone(200,.3,'sawtooth',.18,90);$('help').hidden=false;return}
+ busy=true;Wallet.coin-=c.cost;Wallet.ticket=c.id;coin();bgmOn=false;
+ const to=new THREE.Vector3(i===2?-62:62,0,150).applyAxisAngle(new THREE.Vector3(0,1,0),c.g.rotation.y).add(c.g.position);if(i===0)to.x=110;
+ jump={a:rb.position.clone(),b:to,t:0,c};tone(330,.35,'square',.16,990);
+ const k=document.createElement('div');k.id='token';k.textContent='★';document.body.append(k);const[x,y]=S.sp(new THREE.Vector3(0,110,70).add(c.g.position)),r=$('co').getBoundingClientRect();
+ k.animate([{left:r.left+'px',top:r.top+'px',transform:'scale(.5)'},{left:x+'px',top:y-90+'px',transform:'scale(1.3) rotateY(540deg)',offset:.65},{left:x+'px',top:y+'px',transform:'scale(.3) rotateY(900deg)'}],{duration:900,easing:'ease-in-out',fill:'forwards'});
+ setTimeout(()=>{k.remove();jingle([988,1319],.07);S.boom(c.g.position.x,120,c.g.position.z+60,GO,50,380)},880);
+ setTimeout(()=>{const f=document.createElement('iframe');f.id='game';f.title=c.n;f.allow='autoplay; fullscreen';f.src=c.file;document.body.append(f);f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};open=true;busy=false},1250)}
+window.closeGame=()=>{$('game')?.remove();open=false;Wallet.ticket='';rb.position.copy(home);rb.rotation.set(0,0,0);jump=null;coin();volume();bgmOn=true;audio();window.focus()};
+$('labs').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.i)};
+$('cv').addEventListener('pointerdown',e=>{if(!bgmOn&&!busy)bgmOn=true;const r=S.ray(e.clientX,e.clientY);let b=-1,bd=1e9;CAB.forEach((c,i)=>{const h=r.intersectObject(c.g,true).find(h=>h.object!==c.pool);if(h&&h.distance<bd){bd=h.distance;b=i}});if(b>=0)play(b)});
+$('cv').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=S.ray(e.clientX,e.clientY);let h=-1;CAB.forEach((c,i)=>{if(r.intersectObject(c.g,true).some(h=>h.object!==c.pool))h=i});hover=h;$('cv').style.cursor=h>=0?'pointer':''});let hover=-1;
+$('help').onclick=()=>{audio();if(Wallet.coin<10)Wallet.coin+=20;coin();jingle([784,988,1175]);fly('● +20',innerWidth/2,innerHeight*.5,GO)};
+for(const k of['vm','vs']){const f=()=>{const v=Wallet.data()[k]??50;$(k).value=v;$(k+'n').textContent=v;$(k).style.setProperty('--p',v+'%')};$(k).oninput=e=>{Wallet.patch({[k]:+e.target.value});volume();f()};$('vb').addEventListener('click',f)}
+$('vs').onchange=()=>jingle([523,784]);$('vb').addEventListener('click',()=>{audio();bgmOn=true;$('vol').hidden=false});$('volx').onclick=()=>$('vol').hidden=true;
+/* ピンボールの玉 */
+const SK=[['ぎん',0,'radial-gradient(circle at 35% 30%,#fff,#9fb4e6 45%,#2b3472)'],['ほのお',20,'linear-gradient(20deg,#ffe35a,#ff8a2b 45%,#d3172b)'],['スイカ',40,'repeating-linear-gradient(90deg,#1c9c3c 0 7px,#0b4a1e 7px 11px)'],['ちきゅう',70,'radial-gradient(circle at 35% 40%,#4bd06a 0 24%,transparent 25%),radial-gradient(circle at 70% 65%,#4bd06a 0 18%,transparent 19%),#2478e8'],['おうごん',120,'radial-gradient(circle at 35% 30%,#fffbd0,#ffd23a 45%,#a86a00)'],['にじ',200,'conic-gradient(#ff3d4d,#ff8a2b,#ffe03a,#3dff9b,#19a0ff,#b45cff,#ff3d4d)']];
+function shop(){const o=Wallet.data(),own=o.own||[0],s=o.skin||0;$('wal').textContent='● '+Wallet.coin+'まい';$('skins').innerHTML=SK.map((k,i)=>`<button data-i="${i}" aria-pressed="${s===i}" class="${own.includes(i)||Wallet.coin>=k[1]?'':'no'}"><i style="background:${k[2]}"></i>${k[0]}<br>${s===i?'つかい中':own.includes(i)?'つかう':'● '+k[1]}</button>`).join('');coin()}
+$('shopb').onclick=()=>{shop();$('shop').hidden=false};$('shopx').onclick=()=>$('shop').hidden=true;
+$('skins').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,own=Wallet.data().own||[0];if(!own.includes(i)){if(Wallet.coin<SK[i][1]){$('wal').textContent=`あと ${SK[i][1]-Wallet.coin}まい ひつよう`;return}Wallet.coin-=SK[i][1];own.push(i)}Wallet.patch({own,skin:i});audio();jingle([784,1175]);shop()};
+S.run((dt,T)=>{if(open)return false;
+ if(jump){jump.t=Math.min(1,jump.t+dt/.75);const k=jump.t;rb.position.lerpVectors(jump.a,jump.b,k);rb.position.y=Math.sin(k*Math.PI)*230;rb.rotation.x=k<1?k*6.283:0}else{rb.position.y=Math.abs(Math.sin(T*3))*9;rb.rotation.y=Math.sin(T*1.1)*.5}
+ CAB.forEach((c,i)=>{const a=hover===i||jump?.c===c?1:0;c.k=(c.k||0)+(a-(c.k||0))*Math.min(1,dt*10);c.g.scale.setScalar(1+c.k*.07);c.pool.material.opacity=.5+c.k*.5+Math.sin(T*2+i*2)*.1});
+ const p=T*1.3;CAB[0].ball.position.set(Math.sin(p*1.7)*36,26,Math.sin(p)*70-10);
+ const q=(T*.7)%1,b=CAB[1].ball;b.position.set(0,q<.75?70+(164-70)*(q/.75)+Math.sin(q/.75*Math.PI)*70:164-(q-.75)*380,60-116*Math.min(1,q/.75));
+ CAB[2].d.forEach((m,i)=>{const on=(T*2|0)*7%9===i||(T*2|0)*5%9===i,c=on?((T*2|0)%3?CY:GO):'#3a49a8';m.material.color.set(c);m.material.emissive.set(c);m.material.emissiveIntensity=on?.9:.2});
+ S.sparks(dt)});
+}
+</script>
+<script src="../players.js" defer></script>
+</body></html>
