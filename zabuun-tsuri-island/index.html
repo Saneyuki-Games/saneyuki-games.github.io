@@ -510,8 +510,10 @@ const drop=g=>g.traverse(e=>{e.geometry?.dispose();if(e.material&&!Object.values
 const shG=(()=>{const s=new T.Shape;s.moveTo(1,0);s.bezierCurveTo(.7,.42,-.2,.42,-.8,.06);s.lineTo(-.8,-.06);s.bezierCurveTo(-.2,-.42,.7,-.42,1,0);const t=new T.Shape;t.moveTo(.1,0);t.lineTo(-.45,.36);t.lineTo(-.3,0);t.lineTo(-.45,-.36);return[new T.ShapeGeometry(s,8).rotateX(-PI/2),new T.ShapeGeometry(t).rotateX(-PI/2)]})();
 const fish=[];let xl=9;
 function pick(d){const L=S.bait,w=F.filter(f=>(f.sea===S.sea||f.sea===3)&&d>=f.lo&&d<=f.hi).map(f=>[f,[0,30,30,16+L*4,7+L*2.6,1.2+L*.9][f.rank]*(f.id==='boot'?.35:1)]);let r=R()*w.reduce((a,b)=>a+b[1],0);for(const[f,k]of w)if((r-=k)<0)return f;return w[0][0]}
-function newFish(e){const f=pick(rnd(0,30)),t=R()**1.4;e=e||{g:grp(sc)};if(!e.b){e.m=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});e.b=new T.Mesh(shG[0],e.m);e.t=new T.Mesh(shG[1],e.m);e.t.position.x=-.78;e.g.add(e.b,e.t);fish.push(e)}
-  Object.assign(e,{f,q:t,mode:'swim',a:R()*6.28,ta:R()*6.28,sp:rnd(.5,1.1),tm:rnd(1,3),op:0,ph:R()*9});e.m.color.set(f.rank===5?0xffc21f:S.sea===2?0x02082e:0x073a5c);
+// 大物：その深さにはいないはずの魚が、ときどき上がってくる（安いさおでも会える）
+function bigOne(d){const w=F.filter(f=>f.rank>2&&f.rank<6&&(f.sea===S.sea||f.sea===3)&&f.lo>d).map(f=>[f,[0,0,0,6,3.5,.7][f.rank]]);if(!w.length)return null;let r=R()*w.reduce((a,b)=>a+b[1],0);for(const[f,k]of w)if((r-=k)<0)return f;return w[0][0]}
+function newFish(e){const bg=R()<.05?bigOne(30):null,f=bg||pick(rnd(0,30)),t=R()**1.4;e=e||{g:grp(sc)};if(!e.b){e.m=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});e.b=new T.Mesh(shG[0],e.m);e.t=new T.Mesh(shG[1],e.m);e.t.position.x=-.78;e.g.add(e.b,e.t);fish.push(e)}
+  Object.assign(e,{f,big:!!bg,q:t,mode:'swim',a:R()*6.28,ta:R()*6.28,sp:rnd(.5,1.1),tm:rnd(1,3),op:0,ph:R()*9});e.m.color.set(f.rank===5?0xffc21f:S.sea===2?0x02082e:0x073a5c);
   const s=.6+f.pow*.085+t*.18;e.s=s;e.g.scale.setScalar(s);e.g.position.set(rnd(-xl,xl),.15,rnd(-19,-4.5));return e}
 
 /* ===== 海の中 ===== */
@@ -531,7 +533,7 @@ function addU(f,near){const e={u:1,f,q:R()**1.4,g:makeFish(f),mode:'swim',dir:R(
 const BOSS=F.filter(f=>f.rank===6),BS={oodako:1.55,yoroi:2,dekamon:1.75};
 let B=null,bw=35,bsec=-1; // B:いま来ているボス  bw:次に来るまでの秒
 const bsh=new T.Group;{const m=new T.MeshBasicMaterial({color:0x5a0018,transparent:true,opacity:.6,depthWrite:false});const a=new T.Mesh(shG[0],m),b=new T.Mesh(shG[1],m);b.position.x=-.78;bsh.add(a,b);bsh.tl=b;bsh.visible=false;sc.add(bsh)}
-function bossCome(){const c=BOSS.filter(f=>RODS.some(q=>q[2]>=f.lo&&q[1]<=S.coin));if(!c.length){bw=15;return false}B={f:c[Math.min(c.length-1,R()*(c.length+.6)|0)],t:BLIM};{const id=rid();net.boss=[BOSS.indexOf(B.f),id,Date.now()+BLIM*1000];net.seenB.add(id);net.push()}warn(B.f);hint('さおをえらんで、'+B.f.lo+'mより下へ！120秒間、何回でも釣れるよ');rods();return true}
+function bossCome(){const c=S.coin<10?[BOSS[0]]:S.coin<50?BOSS.slice(0,2):BOSS;B={f:c[Math.min(c.length-1,R()*(c.length+.6)|0)],t:BLIM};{const id=rid();net.boss=[BOSS.indexOf(B.f),id,Date.now()+BLIM*1000];net.seenB.add(id);net.push()}warn(B.f);hint('さおをえらんで、'+B.f.lo+'mより下にいるよ。浅くても、たまに上がってくる！');rods();return true}
 function bossGo(m){B=null;bw=rnd(30,50);rods();if(m&&st==='idle')hint(m)}
 function warn(f){$('bn').textContent=f.name;const w=$('warn');w.className='';void w.offsetWidth;w.className='on';sfx.boss();shake=.12}
 function btick(dt){
@@ -542,7 +544,7 @@ function btick(dt){
   const on=!!B&&st!=='fight'&&!cur?.boss;$('bev').hidden=!on;if(on){const n=Math.ceil(B.t);if(n!==bsec){bsec=n;$('bev').innerHTML=`<b>${B.f.name}</b><span>${B.f.lo}mより下にいる！<i>あと${n}秒</i></span>`}}
   bsh.visible=!!B&&!uv&&!cur?.boss;if(bsh.visible){const a=time*.32,k=(2+BOSS.indexOf(B.f)*.8)*(1-port*.35);bsh.scale.setScalar(k);bsh.position.set(Math.sin(a)*xl*.55,.13,-13-Math.cos(a)*3);bsh.rotation.y=a-Math.PI*(Math.cos(a)<0?0:0);bsh.rotation.y=Math.atan2(-Math.sin(a)*3,Math.cos(a)*xl*.55);bsh.tl.rotation.y=Math.sin(time*4)*.5}
 }
-const tryBoss=()=>B&&dep>=B.f.lo?B.f:null;
+const tryBoss=()=>B&&(dep>=B.f.lo||R()<.15)?B.f:null; // とどかないさおでも、たまにボスが上がってくる
 function bossIn(f){for(const e of uf)if(e!==cur)flee(e);const e=addU(f,1);e.q=R()**1.2;warn(f);return e}
 function rmU(e){us.remove(e.g);drop(e.g);const i=uf.indexOf(e);if(i>=0)uf.splice(i,1)}
 let ut=0,uy=0,bz=0,co=.7;
@@ -598,7 +600,7 @@ function press(){
   else if(st==='nib'){say('はやすぎた！',uPos());sfx.nib();back('ウキが引っぱられるまで待ってみよう');setTimeout(()=>st==='idle'&&hint(HI()),2200)}
   else if(st==='bite'){const good=time-T0<.35;fightStart(good)}
   else if(st==='fight')hold=true}
-function fightStart(good){const f=cur.f,p=cur.u?uU.position:cur.g.position;tip.getWorldPosition(tw);const bi=BOSS.indexOf(f);let d=cur.u?(cur.boss?[16,24,34][bi]:8.5+f.pow*.55+dep*.002):clamp(Math.hypot(p.x-tw.x,p.z-tw.z),8,11);const d0=d;if(good)d*=.9;fg={lim:cur.boss?BLIM:LIM,sec:99,z:0,ko:0,cd:0,run:cur.boss?1.1:.35,d,d0,a:Math.atan2(p.x-tw.x,-(p.z-tw.z)),av:0,ten:25,rage:false,tm:1.2,clk:0,k:clamp(f.pow/((S.rod+1)*2.1),.55,2.1)};cur.mode='hook';if(cur.boss)$('bfn').textContent=f.name;uki.visible=false;hold=false;set('fight');say(good?'ナイスタイミング！':'ヒット！',p,0);sfx.splash();cur.u?bub(uU.position,14):splash(p.x,p.z,18)}
+function fightStart(good){const f=cur.f,p=cur.u?uU.position:cur.g.position;tip.getWorldPosition(tw);const bi=BOSS.indexOf(f);let d=cur.u?(cur.boss?[16,24,34][bi]:8.5+f.pow*.55+dep*.002):clamp(Math.hypot(p.x-tw.x,p.z-tw.z),8,11);const big=cur.big||cur.boss&&dep<f.lo;if(big)d*=cur.boss?.7:.72;const d0=d;if(good)d*=.9;fg={lim:cur.boss?BLIM:LIM,sec:99,z:0,ko:0,cd:0,run:cur.boss?1.1:.35,d,d0,a:Math.atan2(p.x-tw.x,-(p.z-tw.z)),av:0,ten:25,rage:false,tm:1.2,clk:0,k:clamp(f.pow/((S.rod+1)*2.1),.55,big?1.25:2.1),big};cur.mode='hook';if(cur.boss)$('bfn').textContent=f.name;uki.visible=false;hold=false;set('fight');say(good?'ナイスタイミング！':'ヒット！',p,0);sfx.splash();cur.u?bub(uU.position,14):splash(p.x,p.z,18)}
 // 電撃：1回10コイン。打つたびに2分の1でレベルアップして 10→20→50→100→999 と大きくなり（魚ごとに10から）、大きいほど長くしびれて近くへ引きよせる
 const pj=v=>{const q=v.clone().project(uv?ucam:scam);return[(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]};
 function zap(){const g=fg;if(st!=='fight'||g.ko||g.cd>0||S.coin<FEE)return;S.coin-=FEE;$('coinN').textContent=S.coin.toLocaleString();save();
@@ -642,7 +644,7 @@ function shop(){wear();const r=(k,a,t)=>{const l=S[k],n=a[l+1];return`<div class
   open(`お店　${S.coin.toLocaleString()}コイン`,`<div class="row"><div><b>ボスよびのふえ</b><p>ふくと、すぐにボスがやって来る！</p></div><button data-w="1" ${B||S.coin<40?'disabled':''}>${B?'もう来ている':'40コイン'}</button></div>`+r('reel',REEL,'糸をまくのが速くなる。')+r('line',LINE,'糸が切れにくくなる。')+r('bait',BAITS,'めずらしい魚や伝説の魚に会いやすくなる。')
    +`<h3>ぼうし</h3><div class="hatrow">${HATS.map((h,i)=>`<button data-h="${i}" class="${i===S.hat?'on':''}" ${!S.hats[i]&&S.coin<h[1]?'disabled':''}>${h[0]}<span>${i===S.hat?'かぶっている':S.hats[i]?'かぶる':h[1].toLocaleString()+'コイン'}</span></button>`).join('')}</div>`)}
 function seas(){open('どの海へ行く？',SEA.map((s,i)=>`<div class="row"><div><b>${s.n}</b><p>${s.t}</p><p>図鑑 ${F.filter(f=>f.sea===i&&S.dex[f.id]).length}/8</p></div><button data-s="${i}" ${i===S.sea||!S.open[i]&&S.coin<s.c?'disabled':''}>${i===S.sea?'いまここ':S.open[i]?'行く':s.c.toLocaleString()+'コイン'}</button></div>`).join(''))}
-$('rods').onclick=e=>{const b=e.target.closest('button');if(!b||st!=='idle')return;b.blur();S.rod=+b.dataset.r;audio();sfx.tap();save();rods();hint(S.coin<fee()?'このさおには'+fee()+'コインいるよ':B?(maxD()>=B.f.lo?B.f.name+'とたたかえるさお！':'このさおはボスまでとどかないよ'):`${RODS[S.rod][0]}のさお：${maxD()}mまでしずめられる`)};
+$('rods').onclick=e=>{const b=e.target.closest('button');if(!b||st!=='idle')return;b.blur();S.rod=+b.dataset.r;audio();sfx.tap();save();rods();hint(S.coin<fee()?'このさおには'+fee()+'コインいるよ':B?(maxD()>=B.f.lo?B.f.name+'とたたかえるさお！':'浅いけど、たまにボスが上がってくるよ'):`${RODS[S.rod][0]}のさお：${maxD()}mまでしずめられる`)};
 $('sink').onpointerdown=e=>{e.preventDefault();hid=e.pointerId;audio();press()};$('quit').onclick=e=>{e.target.blur();if(st==='wait')back()};
 const ui=f=>()=>{if(st!=='idle'&&st!=='walk')return;audio();sfx.tap();f()};
 $('bDex').onclick=ui(dex);$('bShop').onclick=ui(shop);$('bSea').onclick=ui(seas);$('close').onclick=()=>$('dlg').close();
@@ -813,14 +815,14 @@ function tick(dt){
     if(hold){lh=time;if(dep===0)sfx.splash(.6);sv=Math.min(240,Math.max(14,sv)+dt*50);const o=dep;dep=Math.min(maxD(),dep+sv*dt);if((o/12|0)!==(dep/12|0))sfx.click();$('dep').textContent=Math.round(dep)+'m';$('zone').textContent=dep>=330?'深海':dep>=100?'深いところ':'あさいところ';$('dbar').style.transform=`scaleY(${dep/maxD()})`;
       hint(dep>=maxD()?(S.rod<4?'このさおはここまで。はなして待とう':'海の底だ！はなして待とう'):'はなすと、その深さで待つよ')}
     else{sv=0;if(!cur&&time-lh>wt){
-      if(uv){const q=tryBoss();if(q){cur=bossIn(q);cur.mode='come';hint('ボスが来た！さわらずに待とう…')}else{const f=pick(dep);cur=uf.find(e=>e.f===f&&e.mode==='swim')||addU(f,1);cur.mode='come';cur.dir=cur.g.position.x>0?-1:1;hint('来た！さわらずに待とう…')}}
+      if(uv){const q=tryBoss();if(q){cur=bossIn(q);cur.mode='come';hint('ボスが来た！さわらずに待とう…')}else{const bg=R()<.1+S.bait*.015?bigOne(dep):null,f=bg||pick(dep);cur=!bg&&uf.find(e=>e.f===f&&e.mode==='swim')||addU(f,1);cur.big=!!bg;cur.mode='come';cur.dir=cur.g.position.x>0?-1:1;if(bg){say('大物だ！！',uU.position);sfx.rage();shake=.08;hint('深いところから大物が上がってきた！')}else hint('来た！さわらずに待とう…')}}
       else{const l=fish.filter(e=>e.mode==='swim').map(e=>[e,e.g.position.distanceTo(uki.position)]).sort((x,y)=>x[1]-y[1])[0];if(l&&(l[1]<5||a>4)){cur=l[0];cur.mode='come';cur.near=false}}}}
     if(cur?.near){nib=R()*3.6|0;wt=time+rnd(.4,.9);set('nib');hint('まだだよ… 「！」が出たらタップ！')}}
   else if(st==='nib'){uki.position.y=.06+Math.sin(time*3)*.035-Math.max(0,.2-(time-(cur.nt||0)))*.9;
     if(time>wt){if(nib-->0){cur.nt=time;uv?bub(uPos(),2):ripple(uki.position.x,uki.position.z,.8);sfx.nib();say('ちょん',uPos());wt=time+rnd(.55,1.25)}else{set('bite');say('！',uPos(),1);sfx.bite();uv?bub(uPos(),10):splash(uki.position.x,uki.position.z,16);hint('いまだ！タップ！')}}}
   else if(st==='bite'){uki.position.y=-.35;want=.5;if(a>(first?2.2:cur.boss?1.6:1.25-cur.f.rank*.07)){say('にげられた…',uPos());back('すぐにタップすると釣れるよ');setTimeout(()=>st==='idle'&&hint(HI()),2200)}}
   else if(st==='fight'){const f=cur.f,g=fg;if(g.ko>0){g.ko-=dt;if(g.ko<=0){g.ko=0;g.cd=cur.boss?1.4:.6;g.rage=false;g.tm=rnd(.5,1.1);if(cur.boss)say('グオオオ！',cur.g.position)}}else{g.tm-=dt;g.cd-=dt}if(!g.ko&&g.tm<0){g.rage=!g.rage;g.tm=cur.boss?(g.rage?rnd(1,1.5+f.pow*.06):rnd(1,1.9)+(time-T0)*.01):g.rage?rnd(.5,.8+f.pow*.035):rnd(1.1,2);if(g.rage){sfx.rage();if(cur.u)bub(uU.position,10);else splash(cur.g.position.x,cur.g.position.z,16,1.2)}}
-    const pw=1/(.75+f.pow*.05);if(g.run>0){g.run-=dt;g.d+=(4+f.pow*.45)*dt}
+    const pw=1/(.75+Math.min(f.pow,g.big&&!cur.boss?6:99)*.05);if(g.run>0){g.run-=dt;g.d+=(4+f.pow*.45)*dt}
     if(hold){g.d-=(g.rage?.6:(2.5+S.rod*.5)*pw*(1+S.reel*.07)*(cur.boss?1:1.25)*(g.ko?1.25:1))*dt;g.ten+=(g.rage?26+44*g.k:(7+13*g.k)*(g.ko?.3:1))*(1-S.line*.07)*dt;g.clk-=dt;if(g.clk<0){g.clk=.085;sfx.click()}}
     else{g.ten-=(g.rage?26:58)*dt;g.d+=(g.ko?0:g.rage?1.1+f.pow*.09:.25)*dt}
     g.ten=clamp(g.ten,0,100);g.d=Math.min(g.d,cur.u?g.d0*1.3+3:range()+5);g.av+=rnd(-1,1)*(g.rage?26:9)*dt;g.av-=g.a*2.2*dt;g.av*=1-dt*1.4;g.a=clamp(g.a+g.av*dt*(4/(g.d+3)),-.75,.75);
