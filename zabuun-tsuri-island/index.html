@@ -718,17 +718,21 @@ const rid=()=>1+(R()*1e9|0);
 const hash=s=>{let a=2166136261,b=5381;for(const ch of s){const c=ch.codePointAt(0);a=Math.imul(a^c,16777619)>>>0;b=(Math.imul(b,33)+c)>>>0}return a.toString(16).padStart(8,'0')+b.toString(16).padStart(8,'0')};
 // サイト版：中継サーバー（MQTT）を通す
 let mqLib;const loadMq=()=>mqLib||(mqLib=new Promise((ok,ng)=>{if(self.mqtt)return ok();const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';e.onload=ok;e.onerror=()=>{mqLib=null;ng()};document.head.append(e)}));
-async function mqJoin(key,cb,state){await loadMq();const me='u'+R().toString(36).slice(2,11);let cli=null;
-  for(const u of self.MQ_URLS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt']){cli=await new Promise(ok=>{let c;try{c=mqtt.connect(u,{clientId:'sgzb_'+me,connectTimeout:9000,reconnectPeriod:2500,keepalive:25,clean:true})}catch{return ok(null)}const to=setTimeout(()=>{c.end(true);ok(null)},10000);c.on('error',()=>{});c.once('connect',()=>{clearTimeout(to);ok(c)})});if(cli)break}
-  if(!cli)throw 0;const map=new Map;let topic='',mine=null,last=0,live=false,gone=false,no=0,moving=false;
-  const pub=o=>{if(cli.connected&&topic)cli.publish(topic,JSON.stringify(o),{qos:0})},send=()=>{last=Date.now();if(live&&mine&&!gone)pub({i:me,p:mine})},wait=t=>new Promise(k=>setTimeout(k,t));
-  cli.on('message',(t,buf)=>{if(gone||t!==topic||buf.length>1500)return;let m;try{m=JSON.parse(buf.toString())}catch{return}if(!m||typeof m.i!=='string'||m.i.length>14||m.i===me)return;if(m.x){if(map.delete(m.i)&&live)cb(map);return}if(!m.p||typeof m.p!=='object'||map.size>=40&&!map.has(m.i))return;map.set(m.i,{p:m.p,u:Date.now()});if(live)cb(map)});
-  const enter=async t=>{if(topic){pub({i:me,x:1});cli.unsubscribe(topic)}live=false;map.clear();cb(map);topic='saneyuki-games/zabuun/'+t;await new Promise((ok,ng)=>cli.subscribe(topic,{qos:0},e=>e?ng(e):ok()))};
-  const find=async()=>{moving=true;for(;no<60&&!gone;){no++;await enter('p'+no);await wait(2600);if(map.size<MAXP)break}live=true;moving=false;cb(map);send()};
-  if(key){await enter('k'+hash(key));live=true;send()}else await find();
+// 2つの中継に同時につなぎ、両方に送る（別々のサーバーに分かれて会えなくなるのを防ぐ）。s は送った順番で、二重にとどいた分は捨てる
+async function mqJoin(key,cb,state){await loadMq();const me='u'+R().toString(36).slice(2,11),cs=[],map=new Map,bye=new Set;let topic='',mine=null,last=0,live=false,gone=false,no=0,moving=false,seq=0,up=null,first;
+  const ready=new Promise((ok,ng)=>{first=ok;setTimeout(ng,28000)}),T0='saneyuki-games/zabuun/';
+  const on=()=>cs.some(c=>c.sub===topic&&c.connected),st8=()=>{const v=on();if(!gone&&live&&v!==up){up=v;state(v)}};
+  const pub=o=>{const t=JSON.stringify(o);for(const c of cs)if(c.connected&&c.sub===topic&&topic)c.publish(topic,t,{qos:0})},send=()=>{last=Date.now();if(live&&mine&&!gone)pub({i:me,s:++seq,p:mine})},wait=t=>new Promise(k=>setTimeout(k,t));
+  const sub=c=>{const t=topic;if(t&&c.connected)c.subscribe(t,{qos:0},e=>{if(e||gone||t!==topic)return;c.sub=t;st8();if(live)send()})};
+  const got=(t,buf)=>{if(gone||t!==topic||buf.length>1500)return;let m;try{m=JSON.parse(buf.toString())}catch{return}if(!m||typeof m.i!=='string'||m.i.length>14||m.i===me||bye.has(m.i))return;
+    if(m.x){if(bye.size<500)bye.add(m.i);if(map.delete(m.i)&&live)cb(map);return}if(!m.p||typeof m.p!=='object')return;const o=map.get(m.i),q=typeof m.s==='number'?m.s:0;if(!o&&map.size>=40||o&&q&&q<=o.s)return;map.set(m.i,{p:m.p,s:q,u:Date.now()});if(live)cb(map)};
+  for(const u of self.MQ_URLS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'])try{const c=mqtt.connect(u,{clientId:'sgzb_'+me,connectTimeout:25000,reconnectPeriod:3000,keepalive:20,clean:true,resubscribe:false});cs.push(c);c.on('error',()=>{});c.on('message',got);c.on('close',()=>{c.sub='';st8()});c.on('connect',()=>{first();sub(c)})}catch{}
+  const enter=async t=>{if(topic){pub({i:me,x:1});for(const c of cs)if(c.connected)c.unsubscribe(topic)}live=false;map.clear();bye.clear();cb(map);topic=T0+t;cs.forEach(sub);for(let k=0;k<100&&!on()&&!gone;k++)await wait(100)};
+  const find=async()=>{moving=true;for(;no<60&&!gone;){no++;await enter('p'+no);await wait(2600);if(map.size<MAXP)break}live=true;moving=false;cb(map);st8();send()};
+  try{await ready}catch{gone=true;cs.forEach(c=>c.end(true));throw 0}
+  if(key){await enter('k'+hash(key));live=true;st8();send()}else await find();
   const iv=setInterval(()=>{const n=Date.now();if(n-last>1900)send();let d=0;for(const[k,v]of map)if(n-v.u>8000){map.delete(k);d=1}if(d&&live)cb(map);if(!key&&live&&!moving&&map.size>=MAXP&&[me,...map.keys()].sort().indexOf(me)>=MAXP)find()},500);
-  cli.on('close',()=>gone||state(false));cli.on('connect',()=>state(true));state(true);
-  return{me:()=>me,send:o=>{mine=o;send()},leave(){pub({i:me,x:1});gone=true;clearInterval(iv);setTimeout(()=>cli.end(true),250)}}}
+  return{me:()=>me,send:o=>{mine=o;send()},leave(){pub({i:me,x:1});gone=true;clearInterval(iv);setTimeout(()=>cs.forEach(c=>c.end(true)),250)}}}
 // Claude のアーティファクト版：いまページを開いている人とつながる
 async function clJoin(key,cb,state){const base=await self.claude?.use?.('room');if(!base)throw 0;const q=await base.join(key?'k'+hash(key):'p1');let me='';
   q.onPeers(ch=>{const m=new Map;for(const p of ch.peers){if(p.sameTab||p.isMe){if(p.sameTab)me=p.peer;continue}if(p.kind==='viewer'&&p.presence&&'q'in p.presence)m.set(p.peer,{p:p.presence})}cb(m)},()=>{state(false)});q.onConnection?.(c=>state(c),()=>state(false));state(true);
