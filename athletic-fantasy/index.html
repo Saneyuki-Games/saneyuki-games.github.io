@@ -489,18 +489,20 @@ const autoName=id=>{const h=parseInt(hashStr(String(id)).slice(0,8),16);return A
 const selfName=()=>net.pub&&net.me?autoName(net.me):myName();
 /* サイト版：中継サーバー（MQTT）を通して位置などを送り合う。name は部屋の名前 */
 const hashStr=s=>{let a=2166136261,b=5381;for(const ch of s){const c=ch.codePointAt(0);a=Math.imul(a^c,16777619)>>>0;b=(Math.imul(b,33)+c)>>>0}return a.toString(16).padStart(8,'0')+b.toString(16).padStart(8,'0')};
-async function mqRoom(name,gap){if(!self.mqtt)throw 0;const lab='u'+Math.random().toString(36).slice(2,10),topic='saneyuki-games/athfan/'+name;let cli;
- for(const u of self.MQ_URLS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt']){cli=await new Promise(res=>{let c;try{c=mqtt.connect(u,{clientId:'sgaf_'+lab,connectTimeout:9000,reconnectPeriod:2000,keepalive:20,clean:true,will:{topic,payload:JSON.stringify({lab,bye:1}),qos:0,retain:false}})}catch{res(null);return}
-   const to=setTimeout(()=>{c.end(true);res(null)},10000);c.on('error',()=>{});c.once('connect',()=>c.subscribe(topic,{qos:0},e=>{clearTimeout(to);if(e){c.end(true);res(null)}else res(c)}))});if(cli)break}
- if(!cli)throw 0;let mine=null,last=0,tm=0,cb=null,gone=false,was='';const map=new Map(),mk=(k,p,me)=>({peer:k,isMe:me,sameTab:me,kind:'viewer',presence:p});
+/* 中継サーバー2つに同時につなぎ、両方に送る（人によって別のサーバーに分かれて会えなくなるのを防ぐ）。q は送った順番で、二重にとどいた分は捨てる */
+function mqRoom(name,gap){return new Promise((res,rej)=>{if(!self.mqtt){rej(0);return}const lab='u'+Math.random().toString(36).slice(2,10),topic='saneyuki-games/athfan/'+name,cs=[];let mine=null,last=0,tm=0,cb=null,cn=null,gone=false,was='',q=0,done=false,up=null;const map=new Map(),left=new Set(),mk=(k,p,me)=>({peer:k,isMe:me,sameTab:me,kind:'viewer',presence:p});
+ const on=()=>cs.some(c=>c.sub&&c.connected),state=()=>{const v=on();if(!gone&&v!==up){up=v;cn?.(v)}},pub=o=>{const t=JSON.stringify(o);for(const c of cs)if(c.sub&&c.connected)c.publish(topic,t,{qos:0})},end=()=>{gone=true;clearInterval(iv);for(const c of cs)c.end(true)};
  // 前と同じ内容なら1秒に1回だけ送る（通信を軽くする）
- const send=()=>{tm=0;if(gone||!mine||!cli.connected)return;const s=JSON.stringify(mine),n=Date.now();if(s===was&&n-last<1000)return;was=s;last=n;cli.publish(topic,JSON.stringify({lab,p:mine}),{qos:0})},queue=()=>{tm||(tm=setTimeout(send,Math.max(0,gap-(Date.now()-last))))},
+ const send=()=>{tm=0;if(gone||!mine||!on())return;const s=JSON.stringify(mine),n=Date.now();if(s===was&&n-last<1000)return;was=s;last=n;pub({lab,q:++q,p:mine})},queue=()=>{tm||(tm=setTimeout(send,Math.max(0,gap-(Date.now()-last))))},
   emit=l=>cb&&cb({peers:[mk(lab,mine||{},true),...[...map].map(([k,v])=>mk(k,v.p,false))],left:l||[]});
- cli.on('message',(t,buf)=>{if(gone||t!==topic||buf.length>3000)return;let m;try{m=JSON.parse(buf.toString())}catch{return}if(!m||typeof m.lab!=='string'||m.lab.length>20||m.lab===lab)return;
-  if(m.bye){if(map.delete(m.lab))emit([{peer:m.lab}]);return}if(!m.p||typeof m.p!=='object'||map.size>=24&&!map.has(m.lab))return;map.set(m.lab,{p:m.p,u:Date.now()});emit()});
+ const got=(t,buf)=>{if(gone||t!==topic||buf.length>3000)return;let m;try{m=JSON.parse(buf.toString())}catch{return}if(!m||typeof m.lab!=='string'||m.lab.length>20||m.lab===lab||left.has(m.lab))return;
+  if(m.bye){if(left.size<500)left.add(m.lab);if(map.delete(m.lab))emit([{peer:m.lab}]);return}if(!m.p||typeof m.p!=='object')return;const o=map.get(m.lab),k=typeof m.q==='number'?m.q:0;if(!o&&map.size>=24)return;if(o&&k&&k<=o.q)return;map.set(m.lab,{p:m.p,q:k,u:Date.now()});emit()};
  const iv=setInterval(()=>{const n=Date.now();if(n-last>1000)queue();const l=[];for(const[k,v]of map)if(n-v.u>6000){map.delete(k);l.push({peer:k})}if(l.length)emit(l)},500);
- return{size:()=>map.size,presence:async p=>{mine=mine||{};for(const k in p)if(p[k]===null)delete mine[k];else mine[k]=p[k];queue()},onPeers:f=>{cb=f;setTimeout(emit,0);return()=>{cb=null}},onConnection:f=>{f(true);cli.on('close',()=>gone||f(false));cli.on('connect',()=>gone||f(true));return()=>{}},
-  leave(){if(gone)return;try{cli.publish(topic,JSON.stringify({lab,bye:1}))}catch{}gone=true;clearInterval(iv);setTimeout(()=>cli.end(true),200)}}}
+ const R={size:()=>map.size,presence:async p=>{mine=mine||{};for(const k in p)if(p[k]===null)delete mine[k];else mine[k]=p[k];queue()},onPeers:f=>{cb=f;setTimeout(emit,0);return()=>{cb=null}},onConnection:f=>{cn=f;f(on());return()=>{cn=null}},
+  leave(){if(gone)return;pub({lab,bye:1});gone=true;clearInterval(iv);setTimeout(end,250)}};
+ for(const u of self.MQ_URLS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'])try{const c=mqtt.connect(u,{clientId:'sgaf_'+lab,connectTimeout:25000,reconnectPeriod:3000,keepalive:20,clean:true,resubscribe:false});cs.push(c);c.on('error',()=>{});c.on('message',got);c.on('close',()=>{c.sub=false;state()});
+  c.on('connect',()=>c.subscribe(topic,{qos:0},e=>{if(e||gone)return;c.sub=true;was='';state();queue();if(!done){done=true;clearTimeout(to);res(R)}}))}catch{}
+ const to=setTimeout(()=>{if(!done){done=true;end();rej(0)}},28000)})}
 function detach(){for(const f of net.offs||[])f?.();net.offs=[];if(net.room&&net.room===net.lobby)net.room.presence({s:-1,r:null,ri:0}).catch(()=>{});else net.room?.leave?.();net.room=null;net.ok=false;net.me='';net.mp=net.em=null;ask=null;for(const k of[...net.peers.keys()])drop(k)}
 function attach(r,pub,bad){net.room=r;net.pub=pub&&!!self.SITE;net.open=pub;net.fail='';net.offs=[r.onConnection(c=>{net.ok=c;here()},bad),r.onPeers(onPeers,bad)];sendNet()}
 /* みんなの広場：だれでも自動で入る。20人をこえたら、となりの広場へ */
