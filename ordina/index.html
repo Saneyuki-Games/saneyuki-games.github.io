@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>黎明のオルディナ｜無料ブラウザ3D RPG（声つき・全15章） - SANEYUKI GAMES</title>
+<meta name="description" content="黎明のオルディナ：ブラウザですぐ遊べる無料の3D RPG。主人公は、ふつうの会社員。実写の風景の中を歩いて、影の敵に近づいて攻撃すると、タイミングが大事なコマンドバトルがはじまります。第一弾、第二弾「白い正午」、第三弾「鳴らない鐘」の全15章で、ムービーとキャラクターの声つき。登録なし・スマホでも遊べます。">
+<link rel="canonical" href="https://saneyuki-games.github.io/ordina/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SANEYUKI GAMES">
+<meta property="og:title" content="黎明のオルディナ｜無料ブラウザ3D RPG（声つき・全15章） - SANEYUKI GAMES"><meta property="og:description" content="世界を救うのは、勇者じゃない。ただの会社員だ。実写の風景を冒険する、声つき全15章の無料3D RPGです。">
+<meta property="og:url" content="https://saneyuki-games.github.io/ordina/"><meta property="og:image" content="https://saneyuki-games.github.io/ordina/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "黎明のオルディナ", "url": "https://saneyuki-games.github.io/ordina/", "description": "黎明のオルディナ：ブラウザですぐ遊べる無料の3D RPG。主人公は、ふつうの会社員。実写の風景の中を歩いて、影の敵に近づいて攻撃すると、タイミングが大事なコマンドバトルがはじまります。第一弾、第二弾「白い正午」、第三弾「鳴らない鐘」の全15章で、ムービーとキャラクターの声つき。登録なし・スマホでも遊べます。", "genre": ["RPG", "ロールプレイング"], "gamePlatform": "Web browser", "playMode": "SinglePlayer", "applicationCategory": "Game", "operatingSystem": "Any", "inLanguage": "ja", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "author": {"@type": "Person", "name": "真之"}, "publisher": {"@type": "Organization", "name": "SANEYUKI GAMES", "url": "https://saneyuki-games.github.io/"}}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#10131c;--glass:rgba(14,17,28,.78);--line:rgba(255,255,255,.2);--txt:#fbf7f1;--sub:#c9c6cf;--dawn:#ff8a5c;--gold:#ffdf9e;--hp:#7fe0a0;--mp:#7cc4ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d14;color:var(--txt);font:700 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.min{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:800}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(5,6,14,.55))}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s;z-index:30}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:8}
+rt{font-size:.5em;font-weight:700;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="vig"></div>
+
+<style>
+#title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(20px,6vw,90px) clamp(24px,7vh,72px);background:linear-gradient(0deg,rgba(8,8,20,.86),rgba(8,8,20,.12) 62%)}
+#title h1{margin:0;font-size:clamp(40px,9.4vw,124px);line-height:1.05;letter-spacing:.02em;text-shadow:0 0 50px rgba(255,150,90,.65),0 4px 0 rgba(20,10,30,.45);position:relative;width:fit-content}
+#title h1::after{content:"";position:absolute;left:-6vw;right:-10vw;top:54%;height:2px;background:linear-gradient(90deg,transparent,#fff 30%,var(--gold) 60%,transparent);mix-blend-mode:screen;animation:ray 5s ease-in-out infinite}
+@keyframes ray{50%{opacity:.25;transform:translateX(3vw)}}
+#title p{margin:.5em 0 1.3em;font-size:clamp(16px,2vw,22px);color:#fff;text-shadow:0 1px 8px #000}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+#tbtn{display:grid;gap:12px}#tbtn .row{align-items:center}#tbtn b{width:9.6em;font-size:20px;text-shadow:0 1px 8px #000}@media(max-width:620px){#tbtn b{width:100%;margin-bottom:-6px}#tbtn .big{padding:6px 16px;min-height:46px;font-size:16px}#title h1{font-size:10.4vw;white-space:nowrap}}
+.big{min-height:50px;padding:6px 24px;font-size:18px;font-weight:900;background:var(--txt);color:var(--ink);border-radius:4px}
+.big:hover{background:var(--gold)}
+.big.line{background:var(--glass);color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--line)}
+#load{margin-top:14px;height:4px;max-width:420px;background:rgba(255,255,255,.2)}#load i{display:block;height:100%;width:0;background:var(--dawn)}
+#loadt{font-size:14px;color:var(--sub);min-height:1.6em}
+</style>
+<section id="title">
+  <a href="../" style="position:absolute;left:16px;top:14px;color:#fff;font-size:14px;line-height:1;text-decoration:none;background:rgba(14,17,28,.78);border-radius:20px;padding:14px 16px">← SANEYUKI GAMES</a>
+  <h1 class="min">黎明のオルディナ</h1>
+  <p>世界を救うのは、勇者じゃない。ただの会社員だ。</p>
+  <div id="tbtn" hidden>
+    <div class="row"><b class="min">第三弾　鳴らない鐘</b><button class="big" id="bnew3">第三弾をはじめる</button><button class="big line" id="bcont3" hidden>つづきから</button><button class="big line" id="bmov3">ムービー</button></div>
+    <div class="row r2"><b class="min">第二弾　白い正午</b><button class="big line" id="bnew2">はじめから</button><button class="big line" id="bcont2" hidden>つづきから</button><button class="big line" id="bmov2">ムービー</button></div>
+    <div class="row"><b class="min">第一弾</b><button class="big line" id="bnew">はじめから</button><button class="big line" id="bcont" hidden>つづきから</button><button class="big line" id="bmov">ムービー</button><button class="big line" id="bhow">あそびかた</button></div>
+  </div>
+  <div style="margin-top:12px;font-size:13px;color:var(--sub)">声の出演（音声合成）　VOICEVOX:玄野武宏 / 中部つるぎ / 雀松朱司 / 麒ヶ島宗麟 / 白上虎太郎 / 黒沢冴白 / 九州そら</div>
+  <div id="load"><i></i></div><div id="loadt">風景をよみこんでいます…</div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#place{position:absolute;left:16px;top:12px;text-shadow:0 1px 6px #000}#place b{display:block;font-size:22px;line-height:1.2}#place span{font-size:14px;color:var(--gold)}
+#map{position:absolute;right:14px;top:14px;width:112px;height:112px;border-radius:50%;background:var(--glass)}
+#mini{position:absolute;left:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap}
+.pc{background:var(--glass);border-radius:6px;padding:7px 12px 9px;width:156px;border-bottom:3px solid transparent;transition:transform .15s}
+.pc.act{border-color:var(--dawn);transform:translateY(-6px)}.pc.ko{opacity:.5}
+.pc h4{margin:0;font-size:16px;display:flex;justify-content:space-between;align-items:baseline}.pc h4 small{font-size:13px;color:var(--sub)}
+.bar{height:7px;background:rgba(255,255,255,.16);border-radius:4px;overflow:hidden;margin-top:1px}.bar i{display:block;height:100%;background:var(--hp);transition:width .3s}.bar.m i{background:var(--mp)}.bar.low i{background:#ff6b5e}
+.nums{display:flex;justify-content:space-between;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
+#tip{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:var(--glass);padding:6px 18px;border-radius:20px;font-size:17px;white-space:nowrap}
+#tip kbd{font:inherit;background:var(--txt);color:var(--ink);border-radius:4px;padding:0 8px;margin-right:6px}
+#yen{position:absolute;right:14px;top:132px;font-size:15px;text-shadow:0 1px 5px #000;text-align:right}
+#wp{position:absolute;transform:translate(-50%,-50%);background:#1769b5;color:#fff;border-radius:16px;padding:3px 13px;font-size:14px;line-height:1.5;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)}#banner.memo b{font-size:clamp(22px,3.6vw,40px);line-height:1.4;padding:4px 16px}
+#banner{position:absolute;left:0;right:0;top:32%;text-align:center;opacity:0;transition:opacity .5s;padding:14px;background:linear-gradient(90deg,transparent,rgba(8,8,20,.75) 25% 75%,transparent)}
+#banner b{display:block;font-size:clamp(30px,6vw,60px);line-height:1.15}#banner span{color:var(--gold)}
+#stick{position:absolute;left:18px;bottom:104px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px var(--line)}#stick i{position:absolute;left:39px;top:39px;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.55)}
+#abtn{position:absolute;right:22px;bottom:34px;width:104px;height:104px;border-radius:50%;background:var(--dawn);color:#1b0d08;font-weight:900;font-size:18px;pointer-events:auto;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+#jbtn{position:absolute;right:140px;bottom:34px;width:84px;height:84px;border-radius:50%;background:var(--glass);box-shadow:inset 0 0 0 2.5px var(--txt),0 6px 24px rgba(0,0,0,.4);font-weight:900;font-size:16px;padding:0;pointer-events:auto;touch-action:none}#dbtn{position:absolute;right:84px;bottom:128px;width:78px;height:78px;border-radius:50%;background:#3a2763;box-shadow:inset 0 0 0 2.5px #b48cff,0 6px 24px rgba(0,0,0,.4);font-weight:900;font-size:14px;line-height:1.25;padding:0;pointer-events:auto;touch-action:none}#jbtn:active,#dbtn:active,#abtn:active{transform:scale(.92)}
+#hbtn{position:absolute;left:16px;top:76px;pointer-events:auto;background:var(--glass);border-radius:6px;min-height:44px;padding:4px 16px 4px 12px;font-size:15px;display:flex;align-items:center;gap:7px}#hbtn svg{width:20px;height:20px;fill:currentColor}#hbtn:hover,#mbtn:hover{background:var(--dawn);color:#1b0d08}
+#mbtn{position:absolute;right:14px;top:188px;pointer-events:auto;background:var(--glass);border-radius:6px;min-height:44px;padding:4px 14px;font-size:15px}
+</style>
+<div id="hud" hidden>
+  <div id="place"><span></span><b class="min"></b></div><canvas id="map" width="224" height="224"></canvas><div id="yen"></div>
+  <button id="hbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>ホーム</button><button id="mbtn">メニュー</button><div id="tip" hidden></div><div id="wp" hidden></div><div id="mini"></div>
+  <div id="stick" hidden><i></i></div><button id="dbtn" hidden>影<br>ダッシュ</button><button id="jbtn">ジャンプ</button><button id="abtn">こうげき</button>
+</div>
+<div id="banner" style="position:fixed;z-index:9;pointer-events:none"><span></span><b class="min"></b></div>
+
+<style>
+#bt{position:fixed;inset:0;z-index:6;pointer-events:none}
+#foes{position:absolute;right:16px;top:14px;width:min(300px,44vw);display:grid;gap:6px}
+.fo{background:var(--glass);border-radius:6px;padding:4px 12px 8px;font-size:15px}.fo b{display:flex;justify-content:space-between}.fo small{color:var(--gold)}.fo .bar i{background:#ff7a6b}
+#msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:92vw;background:var(--glass);padding:7px 24px;border-radius:4px;font-size:18px;text-align:center}
+#bond{position:absolute;right:16px;bottom:124px;width:300px;display:flex;gap:10px;align-items:center;font-size:14px;text-shadow:0 1px 5px #000}#bond div{flex:1;height:10px;border-radius:5px;background:rgba(10,10,24,.7);overflow:hidden}#bond i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9a6bff,#ffdf9e);transition:width .3s}#bond.full span{color:var(--gold)}#bond.full i{animation:bl .5s infinite alternate}@keyframes bl{to{filter:brightness(1.7)}}
+#party{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
+#cmd{position:absolute;left:16px;bottom:16px;width:min(330px,46vw);display:grid;gap:6px;pointer-events:auto;max-height:74vh;overflow-y:auto;touch-action:pan-y}
+#cmd h3{margin:0 0 2px;font-size:15px;color:var(--gold);text-shadow:0 1px 5px #000}
+.cb{display:grid;grid-template-columns:1fr auto;gap:0 10px;text-align:left;background:var(--glass);border-radius:4px;padding:8px 16px;min-height:46px;font-size:18px;align-items:center;border-left:4px solid transparent}
+.cb:hover,.cb:focus{background:rgba(255,138,92,.94);color:#180b06;outline:none;border-color:#fff}.cb:hover small,.cb:focus small{color:#30140a}
+.cb small{grid-column:1/-1;font-size:13px;line-height:1.35;color:var(--sub)}.cb em{font-style:normal;font-size:14px;font-variant-numeric:tabular-nums}.cb[disabled]{opacity:.42;pointer-events:none}
+#rl{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(560px,94vw);background:rgba(12,14,25,.92);border-radius:10px;padding:14px 18px 12px;text-align:center}#rl h3{margin:0 0 10px;font-size:26px;line-height:1.3;color:var(--gold)}#rl>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#rl span{border-radius:8px;padding:14px 4px;font-size:clamp(15px,2.4vw,20px);font-weight:900;opacity:.42;color:#fff}#rl span.on{opacity:1;box-shadow:0 0 0 4px #fff,0 0 26px rgba(255,255,255,.5);transform:scale(1.06)}#rl p{margin:10px 0 0;font-size:16px}
+#ring{position:absolute;width:130px;height:130px;margin:-65px}#ring i,#ring b{position:absolute;inset:0;border-radius:50%}
+#ring b{border:5px solid #fff;inset:25px;box-shadow:0 0 18px rgba(255,255,255,.7)}#ring i{border:6px solid var(--dawn)}#ring.def i{border-color:var(--mp)}
+#ring span{position:absolute;left:50%;top:104%;transform:translateX(-50%);white-space:nowrap;font-size:16px;font-weight:900;text-shadow:0 0 6px #000,0 1px 3px #000}
+.pop{position:absolute;font-weight:900;font-size:34px;line-height:1;transform:translate(-50%,-50%);text-shadow:0 0 5px #000,0 2px 0 #000;animation:pop 1s forwards;white-space:nowrap}
+.pop.just{color:var(--gold);font-size:44px}.pop.heal{color:var(--hp)}.pop.hurt{color:#ff9384}.pop.txt{font-size:22px}
+@keyframes pop{0%{transform:translate(-50%,-20%) scale(.4)}18%{transform:translate(-50%,-70%) scale(1.25)}35%{transform:translate(-50%,-60%) scale(1)}75%{opacity:1}100%{transform:translate(-50%,-120%);opacity:0}}
+@media(max-width:760px){#party{left:10px;right:10px;bottom:10px}#bond{right:10px;left:10px;width:auto;bottom:120px}#party .pc,#mini .pc{width:auto;flex:1;padding:5px 8px 7px}#cmd{left:10px;right:10px;width:auto;bottom:146px;grid-template-columns:1fr 1fr}#cmd h3{grid-column:1/-1}.cb{padding:6px 10px;font-size:16px}#mini{right:10px;left:10px;bottom:10px}#abtn,#jbtn{bottom:112px}#dbtn{bottom:206px}#msg{top:auto;bottom:calc(100% - 200px);font-size:16px}#foes{left:10px;right:10px;width:auto}#place b{font-size:19px}}
+@media(max-height:480px){#title{padding-bottom:10px;overflow-y:auto}#title h1{font-size:min(9.4vw,10vh)}#title p{margin:.2em 0 .4em;font-size:14px}#tbtn{gap:6px}#tbtn b{font-size:16px}#tbtn .big{padding:3px 16px;min-height:38px;font-size:15px}#cmd{grid-template-columns:1fr 1fr;width:min(420px,52vw);max-height:84vh}#cmd h3{grid-column:1/-1}.cb{padding:4px 10px;min-height:42px;font-size:16px}.pc{width:118px;padding:4px 8px 6px}#stick{bottom:78px}#mini{bottom:6px}#banner{top:20%}.pc .nums{font-size:13px}#abtn,#jbtn{bottom:20px}#dbtn{bottom:104px;right:128px}#mini{left:10px;right:232px}#mini .pc{flex:1;width:auto;padding:3px 6px 5px}#mini .pc h4,#mini .pc .nums{white-space:nowrap;font-size:12px}#mini .pc h4 small{font-size:11px}}
+@media(max-width:560px){.pc:first-child:nth-last-child(4),.pc:first-child:nth-last-child(4)~.pc{padding:4px 6px 6px!important}.pc:first-child:nth-last-child(4) :is(h4,.nums),.pc:first-child:nth-last-child(4)~.pc :is(h4,.nums){white-space:nowrap;font-size:11.5px}.pc:first-child:nth-last-child(4) h4 small,.pc:first-child:nth-last-child(4)~.pc h4 small{font-size:10px}}
+</style>
+<div id="bt" hidden><div id="foes"></div><div id="msg" hidden></div><div id="bond" hidden><span>きずな</span><div><i></i></div></div><div id="party"></div><div id="cmd"></div><div id="rl" hidden><h3 class="min">日常ルーレット</h3><div></div><p></p></div><div id="ring" hidden><b></b><i></i><span></span></div></div>
+<div id="flash"></div>
+
+<style>
+#dlg{position:fixed;z-index:12;left:50%;bottom:22px;transform:translateX(-50%);width:min(860px,94vw);background:rgba(12,14,25,.9);border-top:3px solid var(--dawn);padding:16px 26px 20px;min-height:128px;cursor:pointer;font-size:clamp(17px,2.1vw,21px);line-height:1.8;font-weight:700;white-space:pre-line}
+#dlg h3{margin:0 0 2px;color:var(--gold);font-size:18px;line-height:1.4}#dlg u{position:absolute;right:18px;bottom:6px;text-decoration:none;color:var(--dawn);animation:bob 1s infinite}@keyframes bob{50%{transform:translateY(5px)}}
+#skip{position:fixed;z-index:26;right:16px;top:14px;background:var(--glass);min-height:44px;padding:6px 18px;border-radius:4px;font-size:15px}
+#narr{position:fixed;inset:0;z-index:25;background:rgba(4,4,10,.8);display:grid;place-items:center;text-align:center;font-size:clamp(20px,3.4vw,34px);line-height:2;padding:24px;cursor:pointer;white-space:pre-line}
+#narr div{transition:opacity .6s}#narr em{position:absolute;bottom:26px;font:700 14px "Zen Kaku Gothic New",sans-serif;color:var(--sub)}
+#pan{position:fixed;inset:0;z-index:22;background:rgba(6,7,15,.72);display:grid;place-items:center;padding:14px}
+#pan>div{background:#171a27;width:min(640px,100%);max-height:92vh;overflow-y:auto;border-radius:8px;border-top:4px solid var(--dawn);padding:20px 24px 24px;touch-action:pan-y}
+#pan h2{margin:0 0 8px;font-size:28px;line-height:1.3}#pan p{margin:.4em 0;font-weight:500}#pan .list{display:grid;gap:6px;margin:12px 0}#pan .cb{background:#262b3d;width:100%}#pan .cb:hover,#pan .cb:focus{background:var(--dawn)}
+#pan dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:8px 0;font-weight:500}#pan dt{font-weight:900;color:var(--gold)}#pan dd{margin:0}
+</style>
+<div id="dlg" hidden><h3></h3><div></div><u>▼</u></div>
+<button id="skip" hidden>スキップ</button>
+<div id="narr" class="min" hidden><div></div><em>タップ、またはスペースキーで進む</em></div>
+<div id="pan" hidden><div></div></div>
+<style>
+#mov{position:fixed;inset:0;z-index:24;pointer-events:none;overflow:hidden}
+#mov>i{position:absolute;left:0;right:0;height:11vh;background:#000;z-index:2;animation:bars .9s both}#mov>i:first-child{top:0;--y:-100%}#mov>i:nth-child(2){bottom:0;--y:100%}@keyframes bars{from{transform:translateY(var(--y))}}
+#sub{position:absolute;z-index:3;left:0;right:0;bottom:13.5vh;padding:0 20px;text-align:center;font-size:clamp(19px,3vw,34px);line-height:1.75;white-space:pre-line;text-shadow:0 0 10px #000,0 0 22px #000,0 2px 3px #000;transition:opacity .45s;opacity:0}
+#mont{position:absolute;inset:-6%;background-size:cover;background-repeat:no-repeat}#mont b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(40px,9vw,120px);line-height:1.1;text-align:center;padding:0 9%;text-shadow:0 0 34px rgba(0,0,0,.85),0 3px 8px #000;background:rgba(4,4,14,.28)}
+#logo{position:absolute;inset:0;z-index:4;background:#05050b;display:grid;place-content:center;text-align:center;gap:10px;padding:0 4vw}#logo b{font-size:clamp(38px,10vw,136px);line-height:1.1;text-shadow:0 0 60px rgba(255,150,90,.9);animation:slam .5s cubic-bezier(.2,1.4,.4,1) both}#logo span{font:700 clamp(15px,2vw,22px) "Zen Kaku Gothic New",sans-serif;color:var(--gold);animation:pop2 1s .7s both}@keyframes slam{from{transform:scale(2.6);opacity:0}}@keyframes pop2{from{opacity:0}}
+</style>
+<div id="mov" hidden><i></i><i></i><div id="mont" hidden><b class="min"></b></div><div id="sub" class="min"></div><div id="logo" hidden><b class="min">黎明のオルディナ</b><span>世界を救うのは、勇者じゃない。ただの会社員だ。</span></div></div>
+<div id="fade"></div>
+
+<script src="data.js"></script>
+<script src="data2.js"></script>
+<script src="data3.js"></script>
+<script src="voice-cast.js"></script>
+<script src="voice-cast2.js"></script>
+<script src="voice-cast3.js"></script>
+<script src="voice-cast4.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="game.js"></script>
+<script>
+// はじめて遊ぶ人には、第一弾のボタンを目立たせる
+try { if (![1, 2, 3].some(n => localStorage.getItem('ordina-save-' + n))) { document.getElementById('bnew').classList.remove('line'); document.getElementById('bnew3').classList.add('line') } } catch (e) {}
+</script>
+<script src="../players.js" defer></script>
+</body>
+</html>
